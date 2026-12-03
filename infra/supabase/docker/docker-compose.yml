@@ -222,6 +222,7 @@ services:
     restart: unless-stopped
     volumes:
       - ./volumes/functions:/home/deno/functions:Z
+      - /etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro
     depends_on:
       analytics:
         condition: service_healthy
@@ -232,6 +233,14 @@ services:
       SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
       SUPABASE_DB_URL: postgresql://postgres:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
       VERIFY_JWT: "${FUNCTIONS_VERIFY_JWT}"
+      # Ingreso desde ECOportal (función sso). Al mudar el portal se cambian estas direcciones.
+      SSO_SISTEMA: ecodatos
+      SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+      SSO_AUD: ecodatos
+      SSO_ISSUER: ${SSO_ISSUER:-https://ecoportal.ecologia.misiones.gob.ar}
+      SSO_JWKS_URL: ${SSO_JWKS_URL:-https://ecoportal.ecologia.misiones.gob.ar/.well-known/jwks.json}
+      SSO_PORTAL_URL: ${SSO_PORTAL_URL:-https://ecoportal.ecologia.misiones.gob.ar/}
+      SSO_INICIO_URL: https://ecodatos.ecologia.misiones.gob.ar/
       SMTP_USER: ${SMTP_USER}
       SMTP_PASS: ${SMTP_PASS}
       SMTP_HOST: ${SMTP_HOST}

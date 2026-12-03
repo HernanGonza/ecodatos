@@ -54,7 +54,7 @@ serve(async (req: Request) => {
   const url = new URL(req.url)
   const { pathname } = url
   const path_parts = pathname.split('/').filter(Boolean)
-  const service_name = path_parts[path_parts.length - 1]
+  const service_name = path_parts[0] === 'sso' ? 'sso' : path_parts[path_parts.length - 1]
 
   if (!service_name || service_name === '') {
     const error = { msg: 'missing function name in request' }
