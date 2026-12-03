@@ -39,14 +39,17 @@ import {
   IconMap2,
   IconUpload,
 } from "@tabler/icons-react";
-import { notifications } from "@mantine/notifications";
+import { alerta, toast } from "../lib/feedback";
 import { useNavigate, useMatch } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../context/AuthContext";
 
 // Componentes propios
 import TablaDinamica from "../components/TablaDinamica";
-import ThemeSwitcher from "../components/ThemeSwitcher";
+import Cabecera from "../components/Cabecera";
+import Footer from "../components/Footer";
+import TituloPanel from "../components/TituloPanel";
+import TarjetaEco from "../components/TarjetaEco";
 import FormularioDinamico from "../components/FormularioDinamico";
 import FormularioUsuario from "../components/FormularioUsuario";
 import VisualizacionEstadisticas from "../components/VisualizacionEstadisticas";
@@ -56,6 +59,10 @@ import TablaSolicitudes from "../components/TablaSolicitudes";
 import CrearFormulario from "../components/CrearFormulario";
 import SubirAppMovil from "../components/SubirAppMovil";
 import classes from "./Formularios.module.css";
+
+// Áreas que solo ve el superadmin (recaudaciones: tabla técnica del sistema de pagos, sin contenido para el resto).
+const normalizar = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const esAreaOculta = (area) => normalizar(`${area.key} ${area.nombre}`).includes("recaudaci");
 
 export default function Formularios() {
   const { signOut, user } = useAuth();
@@ -468,17 +475,9 @@ await fetchMobileApps();
     });
 
     if (error) {
-      notifications.show({
-        title: "Error",
-        message: error.message,
-        color: "red",
-      });
+      alerta("No se pudo actualizar", error.message, "error");
     } else {
-      notifications.show({
-        title: "Éxito",
-        message: "Contraseña actualizada correctamente",
-        color: "green",
-      });
+      toast.ok("Contraseña actualizada correctamente");
       setShowPasswordModal(false);
     }
     setIsUpdatingPass(false);
@@ -487,10 +486,10 @@ await fetchMobileApps();
   // Componente interno para mostrar los requisitos
   const Requirement = ({ met, label }) => (
     <Group gap={8} mb={4}>
-      <ThemeIcon color={met ? "teal.6" : "gray.5"} size={14} radius="xl">
+      <ThemeIcon color={met ? "verde.6" : "gray.5"} size={14} radius="xl">
         {met ? <IconCheck size={10} /> : <IconX size={10} />}
       </ThemeIcon>
-      <Text size="xs" c={met ? "teal.6" : "dimmed"} fw={met ? 700 : 400}>
+      <Text size="xs" c={met ? "verde.6" : "dimmed"} fw={met ? 700 : 400}>
         {label}
       </Text>
     </Group>
@@ -499,405 +498,258 @@ await fetchMobileApps();
   if (loading) return null;
 
   return (
-    <Box
-      style={{ minHeight: '100vh' }}
-      bg={isDark ? "gray.9" : "gray.0"}
-      p="md"
-      className={classes.mainWrapper}
-    >
-      <Container size="100%" style={{ maxWidth: "1800px" }}>
-        {/* Header */}
-        <Group justify="space-between" align="center" mb={40} pt="md">
-          <Box>
-            <Title
-              order={2}
-              fw={800}
-              lts="-0.5px"
-              c={isDark ? "white" : "gray.9"}
-              style={{ textTransform: "uppercase" }}
-            >
-              Panel de Gestión
-            </Title>
-            <Text size="xs" fw={700} c="cyan.6" lts="1px">
-              OBSERVATORIO AMBIENTAL • MISIONES
-            </Text>
-          </Box>
+    <Box className={classes.pagina}>
+      <Cabecera nombre={displayName} rol={userRole} onSalir={signOut} />
 
-          <Group gap="lg">
-            <ThemeSwitcher />
-            <Group gap="xs">
-              <Box ta="right">
-                <Text size="sm" fw={700} c="cyan.6" style={{ lineHeight: 1.2 }}>
-                  {displayName}
-                </Text>
-                <Badge color="cyan.6" variant="dot" size="xs">
-                  {userRole?.toUpperCase()}
-                </Badge>
-              </Box>
-              <ActionIcon
-                variant="light"
-                color="red.6"
-                size="lg"
-                radius="md"
-                onClick={signOut}
-                title="Cerrar Sesión"
-              >
-                <IconLogout size={20} />
-              </ActionIcon>
-            </Group>
-          </Group>
-        </Group>
+      <main className={classes.principal}>
+        <div className={classes.saludo}>
+          <h1>Hola, {displayName}</h1>
+          <p>Panel de gestión · Observatorio Ambiental de Misiones</p>
+        </div>
 
-        <SimpleGrid
-          cols={{ base: 1, sm: 2, lg: 3, xl: 4, xxl: 5 }}
-          spacing="xl"
-        >
+        <ul className={classes.grilla}>
           {userRole === "superadmin" && (
-            <Card withBorder radius="md" p="xl" className={classes.cardHover}>
-              <CustomThemeIcon color="cyan">
-                <IconUsers size={22} />
-              </CustomThemeIcon>
-              <Title order={4} mt="md" mb={4} fw={800}>
-                USUARIOS
-              </Title>
-              <Text size="xs" c="dimmed" mb="xl">
-                Control de accesos y perfiles.
-              </Text>
-              <Group grow gap="xs">
-                <Button
-                  color="cyan.6"
-                  variant="light"
-                  size="xs"
-                  onClick={() =>
-                    handleOpenForm({
-                      id: "users",
-                      slug: "users",
-                      nombre: "Nuevo Usuario",
-                      es_editor: true,
-                    })
-                  }
-                >
-                  Crear
-                </Button>
-                <Button
-                  color="cyan.6"
-                  variant="outline"
-                  size="xs"
-                  onClick={() =>
-                    handleOpenTable({
-                      id: "users",
-                      nombre: "Gestión de Usuarios",
-                      slug: "users",
-                      es_editor: true,
-                    })
-                  }
-                >
-                  Tabla
-                </Button>
-                <Button
-                  color="orange.6"
-                  variant="light"
-                  size="xs"
-                  onClick={() => navigate("/formularios/solicitudes-admin")}
-                >
-                  Solicitudes
-                </Button>
-              </Group>
-            </Card>
+            <TarjetaEco
+              delay={0}
+              icono={<IconUsers stroke={1.5} />}
+              titulo="Usuarios"
+              descripcion="Control de accesos y perfiles."
+              acciones={
+                <>
+                  <Button
+                    size="xs"
+                    radius="xl"
+                    onClick={() =>
+                      handleOpenForm({ id: "users", slug: "users", nombre: "Nuevo Usuario", es_editor: true })
+                    }
+                  >
+                    Crear
+                  </Button>
+                  <Button
+                    size="xs"
+                    radius="xl"
+                    variant="outline"
+                    onClick={() =>
+                      handleOpenTable({ id: "users", nombre: "Gestión de Usuarios", slug: "users", es_editor: true })
+                    }
+                  >
+                    Tabla
+                  </Button>
+                  <Button
+                    size="xs"
+                    radius="xl"
+                    variant="default"
+                    onClick={() => navigate("/formularios/solicitudes-admin")}
+                  >
+                    Solicitudes
+                  </Button>
+                </>
+              }
+            />
           )}
 
-          {/* CARD PARA CREACIÓN DE MÓDULOS */}
+          {/* TARJETA PARA CREACIÓN DE MÓDULOS */}
           {userRole === "superadmin" && (
-            <Card withBorder radius="md" p="xl" className={classes.cardHover}>
-              <CustomThemeIcon color="cyan">
-                <IconSettingsAutomation size={22} />
-              </CustomThemeIcon>
-              <Title order={4} mt="md" mb={4} fw={800}>
-                ESTRUCTURA Y TABLAS
-              </Title>
-              <Text size="xs" c="dimmed" mb="xl">
-                Configura nuevos módulos y genera tablas automáticas en la base
-                de datos.
-              </Text>
-              <Button
-                color="cyan.7"
-                variant="light"
-                fullWidth
-                onClick={() => navigate("/formularios/crear-modulo")}
-              >
-                Configurar Nuevo Módulo
-              </Button>
-            </Card>
+            <TarjetaEco
+              delay={1}
+              icono={<IconSettingsAutomation stroke={1.5} />}
+              titulo="Estructura y tablas"
+              descripcion="Configura nuevos módulos y genera tablas automáticas en la base de datos."
+              acciones={
+                <Button size="xs" radius="xl" fullWidth onClick={() => navigate("/formularios/crear-modulo")}>
+                  Configurar nuevo módulo
+                </Button>
+              }
+            />
           )}
 
           {(userRole === "admin" || userRole === "adminArea") && (
-            <Card withBorder radius="md" p="xl" className={classes.cardHover}>
-              <CustomThemeIcon color="teal">
-                <IconUserPlus size={22} />
-              </CustomThemeIcon>
-              <Title order={4} mt="md" mb={4} fw={800}>
-                SOLICITAR ACCESOS
-              </Title>
-              <Text size="xs" c="dimmed" mb="xl">
-                Pedí accesos para usuarios de tu área.
-              </Text>
-              <Group grow gap="xs">
-                <Button
-                  color="teal.6"
-                  variant="light"
-                  size="xs"
-                  onClick={() => navigate("/formularios/solicitud")}
-                >
-                  Nueva
-                </Button>
-                <Button
-                  color="teal.6"
-                  variant="outline"
-                  size="xs"
-                  onClick={() => navigate("/formularios/mis-solicitudes")}
-                >
-                  Mis solicitudes
-                </Button>
-              </Group>
-            </Card>
+            <TarjetaEco
+              delay={1}
+              icono={<IconUserPlus stroke={1.5} />}
+              titulo="Solicitar accesos"
+              descripcion="Pedí accesos para usuarios de tu área."
+              acciones={
+                <>
+                  <Button size="xs" radius="xl" onClick={() => navigate("/formularios/solicitud")}>
+                    Nueva
+                  </Button>
+                  <Button size="xs" radius="xl" variant="outline" onClick={() => navigate("/formularios/mis-solicitudes")}>
+                    Mis solicitudes
+                  </Button>
+                </>
+              }
+            />
           )}
 
-          {/* TARJETA VISOR DE MAPAS — visible para todos */}
-<Card withBorder radius="md" p="xl" className={classes.cardHover}>
-  <CustomThemeIcon color="teal">
-    <IconMap2 size={22} />
-  </CustomThemeIcon>
-  <Title order={4} mt="md" mb={4} fw={800}>
-    VISOR DE MAPAS
-  </Title>
-  <Text size="xs" c="dimmed" mb="xl">
-    Visualizá los datos georeferenciados del observatorio en el mapa interactivo.
-  </Text>
-  <Button
-    color="teal.6"
-    variant="light"
-    fullWidth
-    onClick={() => navigate('/formularios/mapa')}
-  >
-    Abrir Visor
-  </Button>
-</Card>
+          {/* TARJETA VISOR DE MAPAS — solo superadmin */}
+          {userRole === "superadmin" && (
+          <TarjetaEco
+            delay={2}
+            icono={<IconMap2 stroke={1.5} />}
+            titulo="Visor de mapas"
+            descripcion="Visualizá los datos georeferenciados del observatorio en el mapa interactivo."
+            acciones={
+              <Button size="xs" radius="xl" fullWidth onClick={() => navigate("/formularios/mapa")}>
+                Abrir visor
+              </Button>
+            }
+          />
+          )}
 
           {/* TARJETA ÚNICA DE APP MÓVIL — siempre visible, con o sin versión publicada */}
-          <Card withBorder radius="md" p="xl" className={classes.cardHover}>
-            <CustomThemeIcon color="green">
-              <IconDownload size={22} />
-            </CustomThemeIcon>
-            <Group gap="xs" align="center" mt="md" mb={4}>
-              <Title order={4} fw={800}>
-                {appMovilActual?.nombre?.toUpperCase() || "APP MÓVIL"}
-              </Title>
-              {appMovilActual?.version && (
-                <Badge variant="outline" color="green" size="sm">
-                  v{appMovilActual.version}
-                </Badge>
-              )}
-            </Group>
-            <Text size="xs" c="dimmed" mb="xl">
-              {appMovilActual
+          <TarjetaEco
+            delay={3}
+            icono={<IconDownload stroke={1.5} />}
+            titulo={appMovilActual?.nombre || "App móvil"}
+            insignias={
+              appMovilActual?.version ? (
+                <Badge variant="light" radius="xl" size="sm">v{appMovilActual.version}</Badge>
+              ) : null
+            }
+            descripcion={
+              appMovilActual
                 ? appMovilActual.descripcion ||
                   "App para cargar reportes de campo desde el celular, sin conexión."
-                : "Acá vas a poder descargar la aplicación móvil apenas publiquemos una versión."}
-            </Text>
-            <Button
-              leftSection={<IconDownload size={16} />}
-              color="green.7"
-              variant="light"
-              fullWidth
-              disabled={!appMovilActual}
-              onClick={() => appMovilUrl && window.open(appMovilUrl, "_blank")}
-            >
-              {appMovilActual ? "Descargar APK" : "Todavía no disponible"}
-            </Button>
-            {userRole === "superadmin" && (
-              <Button
-                mt="sm"
-                leftSection={<IconUpload size={16} />}
-                color="cyan.6"
-                variant="outline"
-                fullWidth
-                onClick={() => setSubirAppOpen(true)}
-              >
-                Subir nueva versión
-              </Button>
-            )}
-          </Card>
+                : "Acá vas a poder descargar la aplicación móvil apenas publiquemos una versión."
+            }
+            acciones={
+              <>
+                <Button
+                  size="xs"
+                  radius="xl"
+                  fullWidth
+                  leftSection={<IconDownload size={16} />}
+                  disabled={!appMovilActual}
+                  onClick={() => appMovilUrl && window.open(appMovilUrl, "_blank")}
+                >
+                  {appMovilActual ? "Descargar APK" : "Todavía no disponible"}
+                </Button>
+                {userRole === "superadmin" && (
+                  <Button
+                    size="xs"
+                    radius="xl"
+                    variant="outline"
+                    fullWidth
+                    leftSection={<IconUpload size={16} />}
+                    onClick={() => setSubirAppOpen(true)}
+                  >
+                    Subir nueva versión
+                  </Button>
+                )}
+              </>
+            }
+          />
 
-          {areas.map((area) => {
+          {areas.filter((area) => !esAreaOculta(area) || userRole === "superadmin").map((area, i) => {
             const formsDeEstaArea = formsByArea[area.id] || [];
-            const tienePermisoEdicion = formsDeEstaArea.some(
-              (f) => f.es_editor,
-            );
+            const tienePermisoEdicion = formsDeEstaArea.some((f) => f.es_editor);
 
             return (
-              <Card
+              <TarjetaEco
                 key={area.id}
-                withBorder
-                radius="md"
-                p="xl"
-                className={classes.cardHover}
+                delay={4 + i}
                 onClick={() => handleOpenArea(area.id)}
-                style={{
-                  cursor: "pointer",
-                  borderTop: tienePermisoEdicion
-                    ? "4px solid var(--mantine-color-cyan-6)"
-                    : "4px solid var(--mantine-color-blue-5)",
-                }}
-              >
-                <Group justify="space-between" align="flex-start">
-                  <CustomThemeIcon
-                    color={tienePermisoEdicion ? "cyan" : "blue"}
-                  >
-                    {tienePermisoEdicion ? (
-                      <IconPencil size={22} />
-                    ) : (
-                      <IconEye size={22} />
-                    )}
-                  </CustomThemeIcon>
-                  <Stack align="flex-end" gap={4}>
-                    <Badge
-                      variant="light"
-                      color={tienePermisoEdicion ? "cyan.6" : "blue.6"}
-                      size="sm"
-                      fw={800}
-                    >
-                      {formsDeEstaArea.length}{" "}
-                      {formsDeEstaArea.length === 1 ? "FORM" : "FORMS"}
+                icono={tienePermisoEdicion ? <IconPencil stroke={1.5} /> : <IconEye stroke={1.5} />}
+                titulo={area.nombre}
+                descripcion={
+                  tienePermisoEdicion ? "Gestión y edición de registros." : "Consulta de datos vinculados."
+                }
+                insignias={
+                  <>
+                    <Badge variant="light" radius="xl" size="sm">
+                      {formsDeEstaArea.length} {formsDeEstaArea.length === 1 ? "formulario" : "formularios"}
                     </Badge>
                     {!tienePermisoEdicion && (
-                      <Badge variant="dot" color="blue.4" size="xs" fw={700}>
-                        SÓLO LECTURA
+                      <Badge variant="outline" color="gray" radius="xl" size="xs">
+                        Solo lectura
                       </Badge>
                     )}
-                  </Stack>
-                </Group>
-                <Title order={4} mt="md" mb={4} fw={800}>
-                  {area.nombre.toUpperCase()}
-                </Title>
-                <Text size="xs" c="dimmed">
-                  {tienePermisoEdicion
-                    ? "Gestión y edición de registros."
-                    : "Consulta de datos vinculados."}
-                </Text>
-              </Card>
+                  </>
+                }
+              />
             );
           })}
-        </SimpleGrid>
-      </Container>
+        </ul>
+      </main>
+
+      <Footer />
 
       {/* MODAL DE AREA */}
-{/* MODAL DE AREA */}
-<Modal
-  opened={areaModalOpen}
-  onClose={closeAll}
-  size="900px"
-  padding="xl"
-  lockScroll={false}
-  title={
-    <Group gap="xs">
-      <ThemeIcon variant="light" color="cyan.6" size="lg" radius="md">
-        <IconFolder size={20} />
-      </ThemeIcon>
-      <Title order={3} fw={800} lts="0.5px">
-        {selectedArea?.nombre?.toUpperCase()}
-      </Title>
-    </Group>
-  }
-  radius="lg"
-  centered
-  overlayProps={{ backgroundOpacity: 0.7, blur: 10 }}
->
-  <Stack gap="xl">
-    {/* === FORMULARIOS === */}
-    <Box>
-      <Text size="xs" fw={700} c="gray.5" mb="md" lts="1px">
-        FORMULARIOS DISPONIBLES
-      </Text>
-      <Stack gap="md">
-        {selectedArea?.forms?.map((form) => (
-          <Paper
-            key={form.id}
-            withBorder
-            p="md"
-            radius="md"
-            bg={isDark ? "gray.9" : "gray.0"}
-            className={classes.areaFormCard}
-          >
-            <Group justify="space-between" wrap="nowrap">
-              <Group gap="md" wrap="nowrap" style={{ flex: 1 }}>
-                <ThemeIcon variant="white" color="cyan.6" radius="md">
-                  <IconFileText size={18} />
-                </ThemeIcon>
+      <Modal
+        opened={areaModalOpen}
+        onClose={closeAll}
+        size="900px"
+        padding="xl"
+        lockScroll={false}
+        title={
+          <TituloPanel
+            icono={<IconFolder size={20} stroke={1.7} />}
+            titulo={selectedArea?.nombre}
+            subtitulo={`${selectedArea?.forms?.length ?? 0} formularios disponibles`}
+          />
+        }
+        radius="xl"
+        centered
+        overlayProps={{ backgroundOpacity: 0.45, blur: 4 }}
+      >
+        <p className={classes.etiquetaSeccion}>Formularios</p>
+        <Stack gap="sm">
+          {selectedArea?.forms?.map((form) => (
+            <div key={form.id} className={classes.filaForm}>
+              <div className={classes.filaIdent}>
+                <span className={classes.filaIcono}>
+                  <IconFileText size={18} stroke={1.7} />
+                </span>
                 <Box style={{ minWidth: 0 }}>
-                  <Text
-                    fw={800}
-                    size="sm"
-                    c={isDark ? "white" : "gray.9"}
-                    truncate
-                  >
-                    {form.nombre.toUpperCase()}
-                  </Text>
-                  <Group gap={6}>
-                    <Text size="xs" c="dimmed">
-                      Tabla: {form.slug}
-                    </Text>
+                  <div className={classes.filaNombre}>{form.nombre}</div>
+                  <div className={classes.filaMeta}>
+                    <span>Tabla: {form.slug}</span>
                     {!form.es_editor && (
-                      <Badge size="xs" color="blue" variant="outline">
-                        LECTURA
+                      <Badge size="xs" variant="outline" color="gray" radius="xl">
+                        Solo lectura
                       </Badge>
                     )}
-                  </Group>
+                  </div>
                 </Box>
-              </Group>
+              </div>
 
-              <Group gap="xs" wrap="nowrap">
+              <div className={classes.filaAcciones}>
                 {form.es_editor && (
                   <Button
-                    variant="light"
-                    color="cyan.6"
                     size="xs"
-                    radius="md"
+                    radius="xl"
                     leftSection={<IconPlus size={14} />}
                     onClick={() => handleOpenForm(form)}
                   >
-                    NUEVO
+                    Nuevo
                   </Button>
                 )}
                 <Button
-                  variant="outline"
-                  color="cyan.6"
                   size="xs"
-                  radius="md"
+                  radius="xl"
+                  variant="outline"
                   leftSection={<IconTable size={14} />}
                   onClick={() => handleOpenTable(form)}
                 >
-                  TABLA
+                  Tabla
                 </Button>
                 {form.es_editor && (
                   <Button
-                    variant="filled"
-                    color="indigo.6"
                     size="xs"
-                    radius="md"
+                    radius="xl"
+                    variant="light"
                     leftSection={<IconChartBar size={14} />}
                     onClick={() => handleOpenStats(form)}
                   >
-                    ESTADÍSTICAS
+                    Estadísticas
                   </Button>
                 )}
-              </Group>
-            </Group>
-          </Paper>
-        ))}
-      </Stack>
-    </Box>
-  </Stack>
-</Modal>
+              </div>
+            </div>
+          ))}
+        </Stack>
+      </Modal>
 
       {/* DRAWERS */}
       <Drawer
@@ -908,9 +760,7 @@ await fetchMobileApps();
         lockScroll={false}
         transitionProps={{ duration: 250, transition: "slide-left" }}
         title={
-          <Text fw={900} size="lg" lts="1.5px" c="indigo.5">
-            ESTADÍSTICAS: {selectedForm?.nombre?.toUpperCase()}
-          </Text>
+          <TituloPanel icono={<IconChartBar size={20} stroke={1.7} />} titulo="Estadísticas" subtitulo={selectedForm?.nombre} />
         }
       >
         <ScrollArea h="calc(100vh - 80px)">
@@ -928,16 +778,15 @@ await fetchMobileApps();
   size="100%"
   position="right"
   lockScroll={false}
+  trapFocus={false}
   transitionProps={drawerTransition}
   className={classes.drawerCustom}
   title={
-    <Text fw={900} size="lg" lts="1.5px" c="cyan.5">
-      {selectedForm?.nombre?.toUpperCase()}
-    </Text>
+    <TituloPanel icono={<IconTable size={20} stroke={1.7} />} titulo={selectedForm?.nombre} subtitulo="Tabla de registros" />
   }
   padding={0}
 >
-  <Box h="100%" bg={isDark ? "gray.9" : "white"}>
+  <Box h="100%" bg="var(--background)">
     <TablaDinamica
       ref={tablaRef}  // ← AGREGAR ESTO
       formulario={selectedForm}
@@ -954,20 +803,14 @@ await fetchMobileApps();
         size="xl"
         position="right"
         lockScroll={false}
+        trapFocus={false}
         transitionProps={drawerTransition}
         title={
-          <Group gap="xs">
-            <ThemeIcon variant="light" color="cyan.5">
-              <IconFileText size={18} />
-            </ThemeIcon>
-            <Text fw={800} size="md" lts="1px">
-              {isReadOnly
-                ? "VISTA DETALLADA"
-                : selectedRecord
-                  ? "EDICIÓN DE REGISTRO"
-                  : "ALTA DE REGISTRO"}
-            </Text>
-          </Group>
+          <TituloPanel
+            icono={<IconFileText size={20} stroke={1.7} />}
+            titulo={isReadOnly ? "Vista detallada" : selectedRecord ? "Edición de registro" : "Alta de registro"}
+            subtitulo={selectedForm?.nombre}
+          />
         }
       >
         <ScrollArea h="calc(100vh - 80px)" p={0}>
@@ -1011,14 +854,7 @@ await fetchMobileApps();
         lockScroll={false}
         transitionProps={drawerTransition}
         title={
-          <Group gap="xs">
-            <ThemeIcon variant="light" color="teal.5">
-              <IconUserPlus size={18} />
-            </ThemeIcon>
-            <Text fw={800} size="md" lts="1px">
-              SOLICITAR ACCESO
-            </Text>
-          </Group>
+          <TituloPanel icono={<IconUserPlus size={20} stroke={1.7} />} titulo="Solicitar acceso" />
         }
       >
         <ScrollArea h="calc(100vh - 80px)" p={0}>
@@ -1038,13 +874,11 @@ await fetchMobileApps();
         lockScroll={false}
         transitionProps={drawerTransition}
         title={
-          <Text fw={900} size="lg" lts="1.5px" c="teal.5">
-            MIS SOLICITUDES
-          </Text>
+          <TituloPanel icono={<IconUserPlus size={20} stroke={1.7} />} titulo="Mis solicitudes" />
         }
         padding={0}
       >
-        <Box h="100%" bg={isDark ? "gray.9" : "white"}>
+        <Box h="100%" bg="var(--background)">
           {misSolicitudesDrawerOpen && <MisSolicitudes userRole={userRole} />}
         </Box>
       </Drawer>
@@ -1058,13 +892,11 @@ await fetchMobileApps();
         lockScroll={false}
         transitionProps={drawerTransition}
         title={
-          <Text fw={900} size="lg" lts="1.5px" c="orange.5">
-            SOLICITUDES DE ACCESO
-          </Text>
+          <TituloPanel icono={<IconUsers size={20} stroke={1.7} />} titulo="Solicitudes de acceso" />
         }
         padding={0}
       >
-        <Box h="100%" bg={isDark ? "gray.9" : "white"}>
+        <Box h="100%" bg="var(--background)">
           {solicitudesAdminDrawerOpen && <TablaSolicitudes />}
         </Box>
       </Drawer>
@@ -1078,11 +910,9 @@ await fetchMobileApps();
         centered
         radius="lg"
         lockScroll={false}
-        overlayProps={{ backgroundOpacity: 0.9, blur: 15 }}
+        overlayProps={{ backgroundOpacity: 0.6, blur: 6 }}
         title={
-          <Text fw={900} lts="1px" c="red.6">
-            ACTUALIZACIÓN OBLIGATORIA
-          </Text>
+          <TituloPanel icono={<IconLock size={20} stroke={1.7} />} titulo="Actualización obligatoria" subtitulo="Creá una contraseña segura para continuar" />
         }
       >
         <Stack p="xs">
@@ -1119,10 +949,10 @@ await fetchMobileApps();
             p="sm"
             radius="md"
             mt="xs"
-            bg={isDark ? "gray.9" : "gray.0"}
+            bg="var(--background)"
           >
             <Text size="xs" fw={700} c="dimmed" mb={8} lts="0.5px">
-              REQUISITOS DE SEGURIDAD:
+              Requisitos de seguridad
             </Text>
             <Requirement met={passChecks.length} label="Mínimo 8 caracteres" />
             <Requirement
@@ -1141,17 +971,15 @@ await fetchMobileApps();
           </Paper>
 
           <Button
-            color="cyan.6"
             fullWidth
             size="md"
-            radius="md"
+            radius="xl"
             loading={isUpdatingPass}
             onClick={handleUpdatePassword}
             mt="md"
             disabled={!isPassValid}
-            style={{ fontWeight: 800 }}
           >
-            ACTUALIZAR Y ENTRAR
+            Actualizar y entrar
           </Button>
         </Stack>
       </Modal>
@@ -1165,14 +993,7 @@ await fetchMobileApps();
         lockScroll={false}
         transitionProps={drawerTransition}
         title={
-          <Group gap="xs">
-            <ThemeIcon variant="light" color="cyan.5">
-              <IconSettingsAutomation size={18} />
-            </ThemeIcon>
-            <Text fw={800} size="md" lts="1px">
-              CONFIGURAR NUEVO MÓDULO
-            </Text>
-          </Group>
+          <TituloPanel icono={<IconSettingsAutomation size={20} stroke={1.7} />} titulo="Configurar nuevo módulo" />
         }
       >
         <ScrollArea h="calc(100vh - 80px)" p={0}>
@@ -1199,26 +1020,6 @@ await fetchMobileApps();
           }}
         />
       )}
-    </Box>
-  );
-}
-
-function CustomThemeIcon({ children, color }) {
-  return (
-    <Box
-      style={{
-        backgroundColor: `var(--mantine-color-${color}-9)`,
-        color: `var(--mantine-color-${color}-4)`,
-        width: 48,
-        height: 48,
-        borderRadius: "12px",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-      }}
-    >
-      {children}
     </Box>
   );
 }

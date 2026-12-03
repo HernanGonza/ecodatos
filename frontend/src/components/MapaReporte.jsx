@@ -17,8 +17,8 @@ import L from "leaflet";
 
 // ── Paleta ────────────────────────────────────────────────────────────────────
 const PALETA = [
-  "#22b8cf","#fab005","#12b886","#4c6ef5","#f06595",
-  "#ae3ec9","#845ef7","#ff922b","#5c7cfa","#94d82d",
+  "#3e6c51","#e0a82e","#4f8fa8","#c4623f","#7c6bb0",
+  "#86b99a","#b5527a","#d18b47","#5e7f9b","#8aa66b",
 ];
 const TIPOS_NUM = new Set([
   "integer","bigint","numeric","real","double precision",
@@ -129,7 +129,7 @@ function LeyendaControl({ leyenda, isDark }) {
     ctrl.onAdd = () => {
       const div = L.DomUtil.create("div");
       div.style.cssText = `
-        background:${isDark ? "rgba(26,32,44,0.92)" : "rgba(255,255,255,0.92)"};
+        background:${isDark ? "rgba(20,31,24,0.92)" : "rgba(255,255,255,0.92)"};
         backdrop-filter:blur(4px);padding:10px 14px;border-radius:10px;
         box-shadow:0 2px 12px rgba(0,0,0,0.18);font-size:12px;max-width:180px;
         pointer-events:none;border:1px solid ${isDark?"rgba(255,255,255,0.08)":"rgba(0,0,0,0.08)"};`;
@@ -139,7 +139,7 @@ function LeyendaControl({ leyenda, isDark }) {
             <path d="M7 1C4.2 1 2 3.2 2 6c0 4.1 5 11.5 5 11.5S12 10.1 12 6C12 3.2 9.8 1 7 1z" fill="${color}" filter="drop-shadow(0 1px 1.5px rgba(0,0,0,0.4))"/>
             <circle cx="7" cy="6" r="2.2" fill="rgba(255,255,255,0.9)"/>
           </svg>
-          <span style="color:${isDark?"#E2E8F0":"#2D3748"};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;">${label}</span>
+          <span style="color:${isDark?"#eef3ef":"#1f2a23"};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;">${label}</span>
         </div>`).join("");
       return div;
     };
@@ -200,7 +200,7 @@ function MapContent({ points, isDark, height, agrupado, colorPorGrupo,
   return (
     <MapContainer center={center} zoom={7}
       style={{ height, width:"100%", borderRadius:12, zIndex:0,
-        border:`1px solid ${isDark?"#2D3748":"#E2E8F0"}` }}
+        border:`1px solid ${isDark?"#2f4338":"#dfe6e1"}` }}
       scrollWheelZoom={true}
     >
       <TileLayer
@@ -242,7 +242,7 @@ function MapContent({ points, isDark, height, agrupado, colorPorGrupo,
           chunkedLoading animate={true}
           spiderfyOnMaxZoom={true} showCoverageOnHover={false}
           zoomToBoundsOnClick={true} maxClusterRadius={60}
-          iconCreateFunction={makeClusterIcon("#22b8cf")}
+          iconCreateFunction={makeClusterIcon("#3e6c51")}
         >
           {points.map(({ lat, lng, row, color }, i) => (
             <Marker key={row?.id ?? i} position={[lat, lng]}
@@ -328,7 +328,7 @@ export default function MapaReporte({
         }
       }
       return [{ lat, lng, row, grupoKey: String(val),
-        color: colorPorValor[val]??"#22b8cf",
+        color: colorPorValor[val]??"#3e6c51",
         label: resolverFK(variablePrincipal, val)??String(val) }];
     });
   }, [modoAgrupado, data, variablePrincipal, esMunicipio, municipiosCentroideCache,
@@ -344,12 +344,12 @@ export default function MapaReporte({
       const min=Math.min(...vals), range=Math.max(...vals)-min||1;
       getColor = row => {
         const v=parseFloat(row[variablePrincipal]);
-        if(isNaN(v)) return "#718096";
+        if(isNaN(v)) return "#8a9a8f";
         const t=(v-min)/range;
         return `rgb(${Math.round(34+t*221)},${Math.round(184+t*(146-184))},${Math.round(207+t*(43-207))})`;
       };
     } else {
-      getColor = row => colorPorValor[row[variablePrincipal]]??"#22b8cf";
+      getColor = row => colorPorValor[row[variablePrincipal]]??"#3e6c51";
     }
     return data.map(row => {
       let lat=toNum(row.latitud_decimal??row.latitud??row.lat??row.latitude);
@@ -380,16 +380,16 @@ export default function MapaReporte({
   const cabecera = (onClose) => (
     <Group justify="space-between" px="xl" pt="lg" pb="sm" style={{ flexShrink:0 }}>
       <Group gap="xs">
-        <ThemeIcon variant="light" color="cyan" size="md"><IconMap2 size={16}/></ThemeIcon>
-        <Text fw={700} size="sm" tt="uppercase" c="dimmed">Distribución geográfica</Text>
-        <Badge variant="light" color="cyan" size="sm">
+        <ThemeIcon variant="light" color="verde" size="md" radius="xl"><IconMap2 size={16}/></ThemeIcon>
+        <Text fw={700} size="sm" c="var(--foreground)">Distribución geográfica</Text>
+        <Badge variant="light" color="verde" size="sm" radius="xl">
           {modoAgrupado ? `${totalZonas} zona${totalZonas!==1?"s":""} · ${totalPuntos} registros` : `${totalPuntos} punto${totalPuntos!==1?"s":""}`}
         </Badge>
       </Group>
       <Group gap="xs">
 
         <Tooltip label={onClose?"Cerrar":"Pantalla completa"} withArrow>
-          <ActionIcon variant="light" color="cyan" size="sm"
+          <ActionIcon variant="light" color="verde" size="sm" radius="xl"
             onClick={onClose??(() => setFullscreenOpen(true))}>
             {onClose ? <IconArrowsMinimize size={14}/> : <IconArrowsMaximize size={14}/>}
           </ActionIcon>
@@ -401,9 +401,9 @@ export default function MapaReporte({
   if (!points.length) {
     return (
       <Box style={{ height:120, display:"flex", alignItems:"center", justifyContent:"center",
-        borderRadius:12, margin:"0 1.5rem 1.5rem",
+        borderRadius:16, margin:"0 1.5rem 1.5rem",
         background: isDark?"rgba(255,255,255,0.03)":"rgba(0,0,0,0.03)",
-        border:`1px dashed ${isDark?"#4A5568":"#CBD5E0"}` }}>
+        border:`1px dashed ${isDark?"#2f4338":"#c9d6cd"}` }}>
         <Text c="dimmed" size="sm">Sin coordenadas para mostrar en el mapa</Text>
       </Box>
     );
@@ -420,7 +420,7 @@ export default function MapaReporte({
 
       {fullscreenOpen && (
         <Box style={{ position:"fixed", inset:0, zIndex:9999,
-          background: isDark?"#1A202C":"#fff",
+          background: isDark?"#141f18":"#fff",
           display:"flex", flexDirection:"column" }}>
           {cabecera(() => setFullscreenOpen(false))}
           <Box style={{ flex:1, minHeight:0, padding:"0 1.5rem 1.5rem" }}>

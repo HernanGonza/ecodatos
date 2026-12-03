@@ -1,40 +1,48 @@
-/* src/pages/Login.module.css */
+/* Ingreso: panel verde con el patrón de flores a la izquierda y el formulario sobre beige (igual en los sistemas Eco). */
+.main { display: grid; min-height: 100dvh; background: var(--background); }
 
-.loginContainer {
-  transition: background-color 0.4s ease;
+.panel {
+  position: relative;
+  isolation: isolate;
+  display: none;
+  overflow: hidden;
+  background: var(--verde-700);
+  color: #fff;
+  padding: 3rem;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.panelFondo { position: absolute; inset: 0; z-index: -1; background-size: cover; background-position: center; }
+.panelDegrade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(31 51 41 / 0.85), rgb(31 51 41 / 0.2), transparent); }
+.panelEtiqueta { margin: 0 0 0.75rem; font-size: 0.875rem; font-weight: 600; letter-spacing: 0.28em; text-transform: uppercase; color: var(--verde-200); }
+.panelTitulo { margin: 0; max-width: 28rem; font-size: 3rem; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; }
+.panelTitulo span { color: var(--rosa); }
+.panelTexto { margin: 1rem 0 0; max-width: 28rem; line-height: 1.5; color: rgb(255 255 255 / 0.75); }
+
+.columna {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: max(1.5rem, calc(50dvh - 21rem)) 1.25rem 0.75rem;
+  scrollbar-width: none;
+}
+.columna::-webkit-scrollbar { display: none; }
+.tema { position: absolute; top: 0.75rem; right: 0.75rem; }
+.formulario { width: 100%; max-width: 24rem; }
+.logo { display: flex; height: 3rem; margin-bottom: 2rem; }
+.titulo { margin: 0; font-size: 1.875rem; font-weight: 700; line-height: 2.25rem; letter-spacing: -0.02em; }
+.subtitulo { margin: 0.25rem 0 1.75rem; font-size: 0.875rem; line-height: 1.25rem; color: var(--muted-foreground); }
+.olvido { background: none; border: 0; padding: 0; font: inherit; font-size: 0.8rem; font-weight: 600; color: var(--primary); }
+.olvido:hover { text-decoration: underline; }
+
+@media (min-width: 1024px) {
+  .main { height: 100dvh; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); overflow: hidden; }
+  .panel { display: flex; }
+  .columna { min-height: 0; overflow-y: auto; }
 }
 
-.paperCard {
-  /* Elevación pura sin desenfoques raros */
-  border-color: var(--mantine-color-gray-2);
-}
-
-:global([data-mantine-color-scheme='dark']) .paperCard {
-  border-color: var(--mantine-color-gray-7);
-}
-
-/* El famoso focus ring de Chakra */
-.inputField {
-  transition: all 0.2s ease;
-  border-width: 1px;
-}
-
-.inputField:focus {
-  border-color: var(--mantine-color-cyan-5) !important;
-  box-shadow: 0 0 0 1px var(--mantine-color-cyan-5) !important;
-}
-
-.labelStyle {
-  margin-bottom: 4px;
-  font-weight: 600;
-  font-size: 13px;
-}
-
-/* Transición limpia para el botón */
-.loginButton {
-  transition: transform 0.1s ease;
-}
-
-.loginButton:active {
-  transform: scale(0.98);
-}
+/* En pantallas bajas el formulario se achica para no desplazarse (igual en los sistemas Eco). */
+@media (max-height: 627px) { .formulario { zoom: 0.9; } }
+@media (max-height: 567px) { .formulario { zoom: 0.8; } }
+@media (max-height: 507px) { .formulario { zoom: 0.7; } }

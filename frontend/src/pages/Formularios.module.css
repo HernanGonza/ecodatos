@@ -11,7 +11,7 @@
 }
 
 .areaFormCard:hover {
-    border-color: var(--mantine-color-cyan-6);
+    border-color: var(--primary);
     transform: translateX(8px);
 }
 
@@ -21,7 +21,7 @@
 
 .cardHover:hover {
     transform: translateY(-8px);
-    border-color: var(--mantine-color-cyan-6);
+    border-color: var(--primary);
     box-shadow: var(--mantine-shadow-xl);
 }
 
@@ -49,3 +49,31 @@
     text-align: center;
     margin-right: -40px; /* Compensa el ancho del botón de cerrar para que el texto quede al centro real */
 }
+/* Pantalla principal: cabecera fija, contenido y pie, como en los demás sistemas Eco. */
+.pagina { display: flex; flex-direction: column; min-height: 100dvh; background: var(--background); }
+.principal { width: 100%; max-width: 90rem; margin: 0 auto; padding: 0.75rem 1.5rem 2rem; flex: 1; box-sizing: border-box; }
+.saludo { margin: 2rem 0 1.5rem; }
+.saludo h1 { margin: 0; font-size: 1.875rem; font-weight: 700; letter-spacing: -0.025em; color: var(--foreground); }
+.saludo p { margin: 0.25rem 0 0; font-size: 0.875rem; color: var(--muted-foreground); }
+.grilla { list-style: none; margin: 1rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 1rem; }
+
+/* Modal del área: lista de formularios con la misma tarjeta de los sistemas Eco, en chico. */
+.etiquetaSeccion { margin: 0 0 0.75rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-foreground); }
+.filaForm {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  padding: 0.9rem 1rem;
+  background: var(--background);
+  border: 1px solid var(--input);
+  border-radius: 1.1rem;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+.filaForm:hover { border-color: var(--primary); box-shadow: 0 6px 18px rgb(33 52 40 / 0.1); transform: translateY(-1px); }
+.filaIdent { display: flex; align-items: center; gap: 0.75rem; flex: 1 1 14rem; min-width: 0; }
+.filaIcono { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: 0.75rem; background: var(--secondary); color: var(--primary); }
+.filaNombre { font-weight: 700; font-size: 0.95rem; color: var(--foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.filaMeta { display: flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: var(--muted-foreground); }
+.filaAcciones { display: flex; flex-wrap: wrap; gap: 0.4rem; }

@@ -26,7 +26,8 @@ import {
   IconArrowRight,
   IconSearch,
 } from "@tabler/icons-react";
-import { notifications } from "@mantine/notifications";
+import { alerta, toast, confirmarBorrado } from "../lib/feedback";
+import TituloPanel from "./TituloPanel";
 import { supabase } from "../lib/supabase";
 import FormularioDinamico from "./FormularioDinamico";
 
@@ -108,7 +109,7 @@ export default function PanelVinculaciones({ tabla, registroId, opened, onClose 
       if (error) throw error;
       setVinculos(data || []);
     } catch (err) {
-      notifications.show({ title: "Error", message: err.message, color: "red" });
+      alerta("No se pudo completar la acción", err.message, "error");
     } finally {
       setLoading(false);
     }
@@ -174,7 +175,7 @@ export default function PanelVinculaciones({ tabla, registroId, opened, onClose 
       if (error) throw error;
       setCandidatos(Array.isArray(data) ? data : []);
     } catch (err) {
-      notifications.show({ title: "Error", message: err.message, color: "red" });
+      alerta("No se pudo completar la acción", err.message, "error");
     } finally {
       setCandidatosLoading(false);
     }
@@ -206,24 +207,25 @@ export default function PanelVinculaciones({ tabla, registroId, opened, onClose 
         nota: nota.trim() || null,
       });
       if (error) throw error;
-      notifications.show({ title: "Vínculo creado", color: "blue" });
+      toast.ok("Vínculo creado");
       setWizardOpen(false);
       fetchVinculos();
     } catch (err) {
-      notifications.show({ title: "No se pudo vincular", message: err.message, color: "red" });
+      alerta("No se pudo vincular", err.message, "error");
     } finally {
       setGuardando(false);
     }
   };
 
   const eliminarVinculo = async (id) => {
+    if (!(await confirmarBorrado("este vínculo", "Se desvincula el registro; los registros en sí no se borran."))) return;
     try {
       const { error } = await supabase.from("vinculaciones").delete().eq("id", id);
       if (error) throw error;
       setVinculos((prev) => prev.filter((v) => v.vinculacion_id !== id));
-      notifications.show({ title: "Vínculo eliminado", color: "blue" });
+      toast.ok("Vínculo eliminado");
     } catch (err) {
-      notifications.show({ title: "Error", message: err.message, color: "red" });
+      alerta("No se pudo completar la acción", err.message, "error");
     }
   };
 
@@ -232,12 +234,7 @@ export default function PanelVinculaciones({ tabla, registroId, opened, onClose 
       <Modal
         opened={opened}
         onClose={onClose}
-        title={
-          <Group gap="xs">
-            <IconLink size={18} />
-            <Text fw={800}>Registros vinculados</Text>
-          </Group>
-        }
+        title={<TituloPanel icono={<IconLink size={20} stroke={1.7} />} titulo="Registros vinculados" />}
         size="lg"
         centered
       >
@@ -245,8 +242,9 @@ export default function PanelVinculaciones({ tabla, registroId, opened, onClose 
           <Group justify="flex-end">
             <Button
               size="xs"
+              radius="xl"
               variant="light"
-              color="cyan"
+              color="verde"
               leftSection={<IconPlus size={14} />}
               onClick={abrirWizard}
             >
@@ -265,11 +263,11 @@ export default function PanelVinculaciones({ tabla, registroId, opened, onClose 
             )}
             <Stack gap="xs">
               {vinculos.map((v) => (
-                <Paper key={v.vinculacion_id} withBorder p="sm" radius="md">
+                <Paper key={v.vinculacion_id} withBorder p="sm" radius="lg">
                   <Group justify="space-between" align="flex-start" wrap="nowrap">
                     <Stack gap={4} style={{ flex: 1 }}>
                       <Group gap="xs">
-                        <Badge size="sm" variant="light" color="cyan">
+                        <Badge size="sm" variant="light" color="verde">
                           {v.area_nombre || "Área desconocida"}
                         </Badge>
                         <Text size="sm" fw={700}>
@@ -296,7 +294,7 @@ export default function PanelVinculaciones({ tabla, registroId, opened, onClose 
                       <Tooltip label="Ver registro">
                         <ActionIcon
                           variant="light"
-                          color="cyan"
+                          color="verde"
                           disabled={!v.resumen}
                           onClick={() =>
                             setViewing({ tabla: v.tabla_relacionada, resumen: v.resumen })
@@ -329,7 +327,7 @@ export default function PanelVinculaciones({ tabla, registroId, opened, onClose 
       <Modal
         opened={wizardOpen}
         onClose={() => setWizardOpen(false)}
-        title={<Text fw={800}>Vincular registro</Text>}
+        title={<TituloPanel icono={<IconPlus size={20} stroke={1.7} />} titulo="Vincular registro" />}
         size="calc(100vw - 4rem)"
         centered
       >
@@ -404,7 +402,7 @@ export default function PanelVinculaciones({ tabla, registroId, opened, onClose 
                             onClick={() => setRegistroElegido(row)}
                             bg={
                               registroElegido?.id === row.id
-                                ? "var(--mantine-color-cyan-light)"
+                                ? "color-mix(in oklab, var(--primary) 16%, transparent)"
                                 : undefined
                             }
                             style={{ cursor: "pointer" }}
@@ -456,7 +454,7 @@ export default function PanelVinculaciones({ tabla, registroId, opened, onClose 
               />
               <Group justify="flex-end">
                 <Button
-                  color="cyan"
+                  radius="xl"
                   leftSection={<IconArrowRight size={14} />}
                   loading={guardando}
                   onClick={confirmarVinculo}
@@ -473,7 +471,7 @@ export default function PanelVinculaciones({ tabla, registroId, opened, onClose 
       <Modal
         opened={!!viewing}
         onClose={() => setViewing(null)}
-        title={<Text fw={800}>Vista del registro relacionado</Text>}
+        title={<TituloPanel icono={<IconLink size={20} stroke={1.7} />} titulo="Vista del registro relacionado" />}
         size="xl"
         centered
       >

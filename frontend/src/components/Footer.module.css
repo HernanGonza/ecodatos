@@ -1,0 +1,24 @@
+.footer {
+  position: relative;
+  overflow: hidden;
+  margin-top: 4rem;
+  background: var(--verde-900);
+  color: rgb(255 255 255 / 0.8);
+}
+.patron { position: absolute; top: 0; bottom: 0; right: 0; width: 66%; color: rgb(255 255 255 / 0.1); }
+.contenido {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+  font-size: 0.875rem;
+}
+.texto { margin: 0; max-width: 42rem; }
+.texto strong { color: #fff; font-weight: 600; }
+.punto { margin: 0 0.5rem; opacity: 0.5; }
+.firma { height: 2.25rem; border-radius: 999px; background: #f5f3ef; padding: 0.45rem 0.875rem; }

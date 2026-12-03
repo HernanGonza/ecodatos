@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { 
   TextInput, Select, Button, Paper, Text, 
-  Title, Box, Group, ActionIcon, Stack, useMantineColorScheme 
+  Title, Box, Group, ActionIcon, Stack 
 } from '@mantine/core';
 import { supabase } from '../lib/supabase';
+import { alerta } from '../lib/feedback';
 import styles from './CrearFormulario.module.css';
 
 const TIPOS_CAMPOS = [
@@ -15,8 +16,6 @@ const TIPOS_CAMPOS = [
 ];
 
 const CrearFormulario = ({ onSuccess }) => {
-  const { colorScheme } = useMantineColorScheme();
-  const isDark = colorScheme === 'dark';
 
   const [loading, setLoading] = useState(false);
   const [areas, setAreas] = useState([]);
@@ -60,7 +59,7 @@ const CrearFormulario = ({ onSuccess }) => {
       if (error) throw error;
       if (onSuccess) { onSuccess(); }
     } catch (err) {
-      alert("Error: " + err.message);
+      alerta("No se pudo crear el módulo", err.message, "error");
     } finally {
       setLoading(false);
     }
@@ -72,25 +71,25 @@ const CrearFormulario = ({ onSuccess }) => {
       <Box className={styles.container}>
         <Title className={styles.title}>Nuevo Módulo</Title>
         <Paper className={styles.sectionPaper} radius="md" p="xl">
-          <Text size="sm" mb="xl" ta="center" fw={500} c={isDark ? 'gray.4' : 'gray.7'}>
+          <Text size="sm" mb="xl" ta="center" fw={500} c="dimmed">
             ¿El área de este nuevo formulario ya existe en el sistema?
           </Text>
           <Stack>
             <Button 
               className={styles.choiceButton} 
-              variant="filled" 
-              color={isDark ? 'dark.5' : 'gray.1'}
+              variant="default" 
+              radius="xl"
               onClick={() => setModoArea('existente')}
             >
-              SÍ, EL ÁREA YA EXISTE
+              Sí, el área ya existe
             </Button>
             <Button 
               className={styles.choiceButton} 
               variant="outline" 
-              color="cyan"
+              radius="xl"
               onClick={() => setModoArea('nueva')}
             >
-              NO, ES UN ÁREA NUEVA
+              No, es un área nueva
             </Button>
           </Stack>
         </Paper>
@@ -103,7 +102,7 @@ const CrearFormulario = ({ onSuccess }) => {
     <Box className={styles.container}>
       <Group justify="space-between" mb="lg">
         <Title className={styles.title} style={{ marginBottom: 0 }}>Configurar Módulo</Title>
-        <Button variant="subtle" color="gray" size="xs" onClick={() => setModoArea(null)}>← VOLVER</Button>
+        <Button variant="default" radius="xl" size="xs" onClick={() => setModoArea(null)}>← Volver</Button>
       </Group>
 
       <form onSubmit={handleSubmit}>
@@ -157,7 +156,7 @@ const CrearFormulario = ({ onSuccess }) => {
         <Paper className={styles.sectionPaper}>
           <Group justify="space-between" mb="md">
             <Text className={styles.sectionTitle} style={{ marginBottom: 0 }}>3. Campos Adicionales</Text>
-            <Button variant="light" color="cyan" size="xs" onClick={handleAddCampo}>+ AGREGAR</Button>
+            <Button variant="light" radius="xl" size="xs" onClick={handleAddCampo}>+ Agregar</Button>
           </Group>
 
           <Stack gap="xs">
@@ -197,7 +196,7 @@ const CrearFormulario = ({ onSuccess }) => {
           loading={loading}
           fullWidth
         >
-          CREAR MÓDULO Y GENERAR TABLA
+          Crear módulo y generar tabla
         </Button>
       </form>
     </Box>

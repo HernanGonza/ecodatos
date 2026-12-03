@@ -8,7 +8,8 @@ import {
   IconSearch, IconCheck, IconClock, IconX,
   IconUserEdit, IconMail, IconEye, IconRotate, IconHistory
 } from '@tabler/icons-react';
-import { notifications } from '@mantine/notifications';
+import { alerta, toast } from '../lib/feedback';
+import TituloPanel from './TituloPanel';
 import { supabase } from '../lib/supabase';
 import FormularioSolicitud from './FormularioSolicitud';
 import classes from './TablaDinamica.module.css';
@@ -16,11 +17,11 @@ import classes from './TablaDinamica.module.css';
 const estadoBadge = (estado) => {
   switch (estado) {
     case 'aprobada':
-      return <Badge color="teal" variant="filled" size="xs" leftSection={<IconCheck size={10} />}>Aprobada</Badge>;
+      return <Badge color="verde" variant="filled" size="xs" leftSection={<IconCheck size={10} />}>Aprobada</Badge>;
     case 'rechazada':
       return <Badge color="red" variant="filled" size="xs" leftSection={<IconX size={10} />}>Rechazada</Badge>;
     case 'revision':
-      return <Badge color="orange" variant="light" size="xs" leftSection={<IconRotate size={10} />}>En Revisión</Badge>;
+      return <Badge color="orange" variant="light" size="xs" leftSection={<IconRotate size={10} />}>En revisión</Badge>;
     default:
       return <Badge color="yellow" variant="light" size="xs" leftSection={<IconClock size={10} />}>Pendiente</Badge>;
   }
@@ -55,7 +56,7 @@ export default function TablaSolicitudes() {
       setHistorial(all.filter(s => s.estado === 'aprobada' || s.estado === 'rechazada'));
       setRowSelection({});
     } catch (err) {
-      notifications.show({ title: 'Error', message: err.message, color: 'red' });
+      alerta('No se pudo completar la acción', err.message, 'error');
     } finally {
       setLoading(false);
     }
@@ -75,15 +76,11 @@ export default function TablaSolicitudes() {
           headers: { Authorization: `Bearer ${session?.access_token}` },
         })
       ));
-      notifications.show({
-        title: 'Procesando',
-        message: `${selectedIds.length} solicitud${selectedIds.length > 1 ? 'es enviadas' : ' enviada'} a la cola`,
-        color: 'teal'
-      });
+      toast.ok(`${selectedIds.length} solicitud${selectedIds.length > 1 ? 'es enviadas' : ' enviada'} a la cola`);
       setRowSelection({});
       setTimeout(fetchData, 3000);
     } catch (err) {
-      notifications.show({ title: 'Error', message: err.message, color: 'red' });
+      alerta('No se pudo completar la acción', err.message, 'error');
     } finally {
       setAprobando(false);
     }
@@ -116,11 +113,11 @@ export default function TablaSolicitudes() {
   const ColHeader = () => (
     <Table.Tr>
       <Table.Th className={classes.stickyColumn} style={{ width: 40 }} />
-      <Table.Th><Text size="xs" fw={800} className={classes.headerText}>ESTADO</Text></Table.Th>
+      <Table.Th><Text size="xs" fw={800} className={classes.headerText}>Estado</Text></Table.Th>
       <Table.Th><Text size="xs" fw={800} className={classes.headerText}>TIPO</Text></Table.Th>
-      <Table.Th><Text size="xs" fw={800} className={classes.headerText}>USUARIO AFECTADO</Text></Table.Th>
+      <Table.Th><Text size="xs" fw={800} className={classes.headerText}>Usuario afectado</Text></Table.Th>
       <Table.Th><Text size="xs" fw={800} className={classes.headerText}>ROL</Text></Table.Th>
-      <Table.Th><Text size="xs" fw={800} className={classes.headerText}>SOLICITANTE</Text></Table.Th>
+      <Table.Th><Text size="xs" fw={800} className={classes.headerText}>Solicitante</Text></Table.Th>
       <Table.Th ta="center"><Text size="xs" fw={800} className={classes.headerText}>REIT.</Text></Table.Th>
       <Table.Th ta="center"><Text size="xs" fw={800} className={classes.headerText}>FECHA</Text></Table.Th>
     </Table.Tr>
@@ -155,7 +152,7 @@ export default function TablaSolicitudes() {
       </Table.Td>
       <Table.Td>{estadoBadge(sol.estado)}</Table.Td>
       <Table.Td>
-        <Badge variant="dot" color={sol.tipo === 'update' ? "blue" : "teal"} size="xs"
+        <Badge variant="dot" color={sol.tipo === 'update' ? "gray" : "verde"} size="xs"
           styles={{ root: { textTransform: 'none' } }}>
           {sol.tipo === 'update' ? 'Cambio' : 'Nuevo'}
         </Badge>
@@ -167,7 +164,7 @@ export default function TablaSolicitudes() {
         </Stack>
       </Table.Td>
       <Table.Td>
-        <Badge variant="light" color="cyan" size="sm">{sol.roles?.nombre || '—'}</Badge>
+        <Badge variant="light" color="verde" size="sm">{sol.roles?.nombre || '—'}</Badge>
       </Table.Td>
       <Table.Td>
         <Group gap={4} wrap="nowrap">
@@ -193,7 +190,7 @@ export default function TablaSolicitudes() {
       <Group gap="xs">
         {icon}
         <Text size="sm" fw={800} c={color}>{title}</Text>
-        <Badge color={color} variant="filled" size="sm" radius="sm">{count}</Badge>
+        <Badge color={color} variant="filled" size="sm" radius="xl">{count}</Badge>
       </Group>
       <TextInput
         placeholder="Filtrar..."
@@ -201,7 +198,7 @@ export default function TablaSolicitudes() {
         value={search}
         onChange={e => onSearch(e.target.value)}
         size="xs"
-        radius="sm"
+        radius="xl"
         style={{ width: 180 }}
       />
     </Group>
@@ -217,7 +214,7 @@ export default function TablaSolicitudes() {
         <Box mb="xl">
           <SectionHeader
             icon={<IconClock size={16} color="var(--mantine-color-orange-6)" />}
-            title="EN COLA"
+            title="En cola"
             color="orange"
             count={enCola.length}
             search={searchCola}
@@ -230,7 +227,7 @@ export default function TablaSolicitudes() {
             </Table.Tbody>
           </Table>
           {filterRows(enCola, searchCola).length === 0 && !loading && (
-            <Center p={40}><Text c="dimmed" size="xs" fw={700}>SIN SOLICITUDES EN COLA</Text></Center>
+            <Center p={40}><Text c="dimmed" size="xs" fw={700}>Sin solicitudes en cola</Text></Center>
           )}
         </Box>
 
@@ -240,7 +237,7 @@ export default function TablaSolicitudes() {
         <Box my="xl">
           <SectionHeader
             icon={<IconRotate size={16} color="var(--mantine-color-yellow-6)" />}
-            title="DEVUELTAS PARA CORRECCIÓN"
+            title="Devueltas para corrección"
             color="yellow"
             count={enRevision.length}
             search={searchRevision}
@@ -253,7 +250,7 @@ export default function TablaSolicitudes() {
             </Table.Tbody>
           </Table>
           {filterRows(enRevision, searchRevision).length === 0 && !loading && (
-            <Center p={40}><Text c="dimmed" size="xs" fw={700}>SIN SOLICITUDES DEVUELTAS</Text></Center>
+            <Center p={40}><Text c="dimmed" size="xs" fw={700}>Sin solicitudes devueltas</Text></Center>
           )}
         </Box>
 
@@ -263,7 +260,7 @@ export default function TablaSolicitudes() {
         <Box my="xl">
           <SectionHeader
             icon={<IconHistory size={16} color="var(--mantine-color-gray-6)" />}
-            title="HISTORIAL"
+            title="Historial"
             color="gray"
             count={historial.length}
             search={searchHistorial}
@@ -278,7 +275,7 @@ export default function TablaSolicitudes() {
             </Table.Tbody>
           </Table>
           {filterRows(historial, searchHistorial).length === 0 && !loading && (
-            <Center p={40}><Text c="dimmed" size="xs" fw={700}>SIN HISTORIAL</Text></Center>
+            <Center p={40}><Text c="dimmed" size="xs" fw={700}>Sin historial</Text></Center>
           )}
         </Box>
 
@@ -291,32 +288,32 @@ export default function TablaSolicitudes() {
           {(styles) => (
             <Paper style={styles} className={classes.actionPill} withBorder shadow="xl">
               <Group gap="lg" wrap="nowrap">
-                <Badge size="lg" radius="sm" color="orange" variant="filled" fw={900}>
+                <Badge size="lg" radius="xl" color="orange" variant="filled" fw={900}>
                   {selectedIds.length}
                 </Badge>
 
                 {isSingleSelected && (
                   <Button
                     variant="light"
-                    color="cyan.6"
-                    size="compact-sm"
+                    color="verde"
+                    size="compact-sm" radius="xl"
                     leftSection={<IconEye size={14} />}
                     onClick={handleVerSolicitud}
                   >
-                    VER
+                    Ver
                   </Button>
                 )}
 
                 {allSelectedAreEnCola && (
                   <Button
                     variant="filled"
-                    color="teal.7"
-                    size="compact-sm"
+                    color="verde"
+                    size="compact-sm" radius="xl"
                     leftSection={<IconCheck size={14} />}
                     loading={aprobando}
                     onClick={() => setConfirmModalOpen(true)}
                   >
-                    APROBAR
+                    Aprobar
                   </Button>
                 )}
 
@@ -333,11 +330,11 @@ export default function TablaSolicitudes() {
       <Modal
         opened={confirmModalOpen}
         onClose={() => setConfirmModalOpen(false)}
-        title={<Text fw={800}>Procesar Solicitudes</Text>}
-        centered radius="md"
+        title={<TituloPanel icono={<IconUserEdit size={20} stroke={1.7} />} titulo="Procesar solicitudes" />}
+        centered
       >
         <Stack gap="md">
-          <Group align="center" c="teal.7" gap="xs">
+          <Group align="center" c="verde" gap="xs">
             <IconUserEdit size={24} />
             <Text fw={700}>Procesar {selectedIds.length} solicitud{selectedIds.length > 1 ? 'es' : ''}</Text>
           </Group>
@@ -345,8 +342,8 @@ export default function TablaSolicitudes() {
             Esta acción ejecutará los cambios en el sistema y notificará a los usuarios involucrados.
           </Text>
           <Group justify="flex-end" mt="lg">
-            <Button variant="subtle" color="gray" onClick={() => setConfirmModalOpen(false)}>Cancelar</Button>
-            <Button color="teal.7" onClick={handleAprobar} loading={aprobando}>Confirmar y Ejecutar</Button>
+            <Button variant="default" radius="xl" onClick={() => setConfirmModalOpen(false)}>Cancelar</Button>
+            <Button radius="xl" onClick={handleAprobar} loading={aprobando}>Confirmar y Ejecutar</Button>
           </Group>
         </Stack>
       </Modal>
@@ -361,8 +358,8 @@ export default function TablaSolicitudes() {
         transitionProps={{ duration: 300, transition: 'slide-left' }}
         title={
           <Group gap="xs">
-            <IconEye size={18} color="var(--mantine-color-cyan-6)" />
-            <Text fw={800} size="md" lts="1px" c="cyan.5">REVISIÓN DE SOLICITUD</Text>
+            <IconEye size={18} color="var(--primary)" />
+            <Text fw={700} size="md">Revisión de solicitud</Text>
           </Group>
         }
         padding={0}

@@ -4,7 +4,7 @@ import {
   Text, Title, Paper, ScrollArea, LoadingOverlay, Badge, Divider, SimpleGrid, Collapse
 } from '@mantine/core';
 import { IconUser, IconMail, IconShieldLock, IconFileText, IconMapPin, IconEye } from '@tabler/icons-react';
-import { notifications } from '@mantine/notifications';
+import { alerta, toast } from '../lib/feedback';
 import { supabase } from '../lib/supabase';
 import classes from './FormularioUsuario.module.css';
 
@@ -136,10 +136,10 @@ export default function FormularioUsuario({ selectedRecord, isReadOnly, onSucces
 
       if (error || data?.error) throw new Error(error?.message || data?.error);
       
-      notifications.show({ title: 'Éxito', message: 'Usuario guardado', color: 'green' });
+      toast.ok('Usuario guardado');
       onSuccess();
     } catch (err) {
-      notifications.show({ title: 'Error', message: err.message, color: 'red' });
+      alerta('No se pudo guardar', err.message, 'error');
     } finally { setLoading(false); }
   };
 
@@ -202,7 +202,7 @@ export default function FormularioUsuario({ selectedRecord, isReadOnly, onSucces
               
               <Collapse in={mostrarLectura}>
                 <Stack mt="md" gap="lg">
-                  <Divider label="Permisos de Lectura" labelPosition="center" color="blue" />
+                  <Divider label="Permisos de lectura" labelPosition="center" />
 
                   <Text size="xs" c="dimmed">
                     Podés marcar como lectura formularios de áreas que este usuario también edita
@@ -211,8 +211,8 @@ export default function FormularioUsuario({ selectedRecord, isReadOnly, onSucces
                   </Text>
 
                   <Box>
-                    <Text fw={700} size="xs" c="blue" mb={5}>ÁREAS DE SOLO LECTURA (opcional)</Text>
-                    <Paper p="md" withBorder style={{ borderColor: 'var(--mantine-color-blue-2)' }}>
+                    <Text fw={600} size="xs" c="dimmed" mb={5}>Áreas de solo lectura (opcional)</Text>
+                    <Paper p="md" withBorder style={{ borderColor: 'var(--border)' }}>
                       <Checkbox.Group value={formData.areas_read} onChange={(val) => setFormData(prev => ({ ...prev, areas_read: val }))}>
                         <SimpleGrid cols={2}>
                           {areas.map((a) => (
@@ -230,8 +230,8 @@ export default function FormularioUsuario({ selectedRecord, isReadOnly, onSucces
 
                   {formsReadDisponibles.length > 0 && (
                     <Box>
-                      <Text fw={700} size="xs" c="blue" mb={5}>FORMULARIOS DE SOLO LECTURA</Text>
-                      <Paper p="md" withBorder style={{ borderColor: 'var(--mantine-color-blue-2)' }}>
+                      <Text fw={600} size="xs" c="dimmed" mb={5}>Formularios de solo lectura</Text>
+                      <Paper p="md" withBorder style={{ borderColor: 'var(--border)' }}>
                         <Checkbox.Group value={formData.forms_read} onChange={(val) => setFormData(prev => ({ ...prev, forms_read: val, forms_edit: prev.forms_edit.filter((id) => !val.includes(id)) }))}>
                           <Stack gap="xs">
                             {formsReadDisponibles.map((f) => (

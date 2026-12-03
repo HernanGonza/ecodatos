@@ -33,7 +33,13 @@ import {
   IconMicrophone,
   IconLink,
 } from "@tabler/icons-react";
-import { notifications } from "@mantine/notifications";
+import { alerta, toast } from "../lib/feedback";
+import TituloPanel from "./TituloPanel";
+
+const humanizar = (t) => {
+  const x = String(t).replace(/[-_]/g, " ");
+  return x.charAt(0).toUpperCase() + x.slice(1);
+};
 import { supabase } from "../lib/supabase";
 import PanelVinculaciones from "./PanelVinculaciones";
 import classes from "./FormularioDinamico.module.css";
@@ -264,11 +270,7 @@ export default function FormularioDinamico({
         setForeignDataLoaded(true);
       } catch (err) {
         console.error(err);
-        notifications.show({
-          title: "Error",
-          message: err.message,
-          color: "red.5",
-        });
+        alerta("No se pudo cargar", err.message, "error");
       } finally {
         setLoading(false);
       }
@@ -356,17 +358,9 @@ export default function FormularioDinamico({
       handleInputChange(inlineAddModal.field, data.id);
       setInlineAddModal({ open: false, field: "", table: "" });
       setInlineAddValue("");
-      notifications.show({
-        title: "Agregado",
-        message: `"${data.nombre}" agregado correctamente`,
-        color: "green",
-      });
+      toast.ok(`"${data.nombre}" agregado correctamente`);
     } catch (err) {
-      notifications.show({
-        title: "Error",
-        message: err.message,
-        color: "red",
-      });
+      toast.error(err.message);
     } finally {
       setInlineAddLoading(false);
     }
@@ -446,19 +440,11 @@ export default function FormularioDinamico({
       const result = await res.json();
       if (!res.ok) throw new Error(result.error || "Error en el servidor");
 
-      notifications.show({
-        title: "Éxito",
-        message: "Registro procesado correctamente",
-        color: "green.5",
-      });
+      toast.ok("Registro procesado correctamente");
       if (onSuccess) onSuccess();
     } catch (err) {
       console.error("❌ Error en handleSubmit:", err);
-      notifications.show({
-        title: "Error",
-        message: err.message,
-        color: "red.5",
-      });
+      alerta("No se pudo guardar", err.message, "error");
     } finally {
       setSubmitting(false);
     }
@@ -482,7 +468,7 @@ export default function FormularioDinamico({
         opened={opened}
         onClose={close}
         size="95%"
-        title={<Text fw={700}>Seleccionar ubicación precisa</Text>}
+        title={<TituloPanel icono={<IconMapPin size={20} stroke={1.7} />} titulo="Seleccionar ubicación precisa" />}
         centered
         styles={{ body: { height: "80vh", padding: 0 } }}
       >
@@ -499,7 +485,7 @@ export default function FormularioDinamico({
             bottom={20}
             right={20}
             style={{ zIndex: 1000 }}
-            color="green"
+            radius="xl"
             leftSection={<IconCheck size={18} />}
           >
             Confirmar Ubicación
@@ -519,32 +505,32 @@ export default function FormularioDinamico({
                     : "Nuevo Registro"}
               </Title>
               <Group gap="xs" mb={8}>
-                <Badge variant="dot" color="cyan.5" size="lg" radius="sm">
-                  {slug.replace(/[-_]/g, " ").toUpperCase()}
+                <Badge variant="light" color="verde" size="lg" radius="xl">
+                  {humanizar(slug)}
                 </Badge>
                 {initialData?.id && (
                   <Button
                     variant="light"
-                    color={isEffectivelyReadOnly ? "cyan.6" : "gray.6"}
+                    color={isEffectivelyReadOnly ? "verde" : "gray"}
                     size="xs"
-                    radius="md"
+                    radius="xl"
                     leftSection={<IconPencil size={14} />}
                     onClick={() => setIsEditingLocally((v) => !v)}
                   >
                     {isEffectivelyReadOnly
-                      ? "EDITAR ESTE REGISTRO"
-                      : "VOLVER A LECTURA"}
+                      ? "Editar este registro"
+                      : "Volver a lectura"}
                   </Button>
                 )}
               </Group>
-              <Text size="sm" c="gray.5" fw={500}>
+              <Text size="sm" c="dimmed" fw={500}>
                 {isEffectivelyReadOnly ? (
                   "Vista de solo lectura. Usá el botón para habilitar la edición."
                 ) : (
                   <>
                     Complete los campos requeridos para la gestión de datos en
                     la tabla{" "}
-                    <Text component="span" c="cyan.4" fw={700}>
+                    <Text component="span" c="verde" fw={700}>
                       {slug.replace(/[-_]/g, " ")}
                     </Text>
                     .
@@ -554,7 +540,7 @@ export default function FormularioDinamico({
             </Box>
 
             {initialData?.id && slug !== "users" && (
-              <Paper withBorder p="sm" radius="md">
+              <Paper withBorder p="sm" radius="lg">
                 <Group justify="space-between" wrap="wrap" gap="xs">
                   <Group gap="xs" wrap="wrap">
                     <IconLink size={16} />
@@ -567,7 +553,7 @@ export default function FormularioDinamico({
                       <Badge
                         key={v.vinculacion_id}
                         variant="light"
-                        color="grape"
+                        color="gray"
                         size="sm"
                       >
                         {v.area_nombre || v.tabla_relacionada}
@@ -576,7 +562,7 @@ export default function FormularioDinamico({
                   </Group>
                   <Button
                     variant="light"
-                    color="grape"
+                    color="gray"
                     size="xs"
                     leftSection={<IconLink size={14} />}
                     onClick={() => setVinculosOpen(true)}
@@ -587,7 +573,7 @@ export default function FormularioDinamico({
               </Paper>
             )}
 
-            <Divider color="gray.8" />
+            <Divider />
 
             <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
               {fields.map((f) => {
@@ -604,7 +590,7 @@ export default function FormularioDinamico({
                   f.tipo === "double precision";
 
                 const commonProps = {
-                  label: f.label || f.campo.replace(/_/g, " ").toUpperCase(),
+                  label: f.label || humanizar(f.campo),
                   disabled: isEffectivelyReadOnly,
                   required: f.requerido,
                   classNames: {
@@ -657,7 +643,7 @@ export default function FormularioDinamico({
                       {allowsInlineAdd && !isEffectivelyReadOnly && (
                         <ActionIcon
                           variant="light"
-                          color="cyan"
+                          color="verde"
                           size="lg"
                           onClick={() =>
                             setInlineAddModal({
@@ -757,16 +743,16 @@ export default function FormularioDinamico({
             <Paper className={classes.geoPaper} p="xl" radius="md">
               <Group mb="xl" justify="space-between">
                 <Group gap="xs">
-                  <ThemeIcon variant="light" color="cyan.5" radius="md">
+                  <ThemeIcon variant="light" color="verde" radius="md">
                     <IconMapPin size={20} />
                   </ThemeIcon>
                   <Title order={4} className={classes.geoTitle}>
-                    GEOPOSICIONAMIENTO
+                    Geoposicionamiento
                   </Title>
                 </Group>
                 <ActionIcon
                   variant="light"
-                  color="cyan.5"
+                  color="verde"
                   size="lg"
                   onClick={open}
                   title="Agrandar mapa"
@@ -778,8 +764,8 @@ export default function FormularioDinamico({
               <SimpleGrid cols={{ base: 1, md: 2 }} spacing="xl">
                 <Stack gap="lg">
                   <Box>
-                    <Text size="xs" fw={700} c="gray.5" mb={8} lts="1px">
-                      LATITUD
+                    <Text size="xs" fw={700} c="dimmed" mb={8}>
+                      Latitud
                     </Text>
                     <Group grow gap="xs">
                       <TextInput
@@ -810,8 +796,8 @@ export default function FormularioDinamico({
                   </Box>
 
                   <Box>
-                    <Text size="xs" fw={700} c="gray.5" mb={8} lts="1px">
-                      LONGITUD
+                    <Text size="xs" fw={700} c="dimmed" mb={8}>
+                      Longitud
                     </Text>
                     <Group grow gap="xs">
                       <TextInput
@@ -847,7 +833,7 @@ export default function FormularioDinamico({
                         size={14}
                         color="var(--mantine-color-gray-6)"
                       />
-                      <Text size="xs" c="gray.6" fs="italic">
+                      <Text size="xs" c="dimmed" fs="italic">
                         Puedes mover el marcador o expandir el mapa para más
                         precisión.
                       </Text>
@@ -879,9 +865,9 @@ export default function FormularioDinamico({
                       <Stack align="center" justify="center" h="100%" gap="xs">
                         <IconMapPin
                           size={32}
-                          color="var(--mantine-color-gray-7)"
+                          color="var(--muted-foreground)"
                         />
-                        <Text c="gray.6" size="sm" fw={500}>
+                        <Text c="dimmed" size="sm" fw={500}>
                           Esperando coordenadas válidas...
                         </Text>
                       </Stack>
@@ -895,21 +881,21 @@ export default function FormularioDinamico({
               (values.fotos?.length > 0 || values.audios?.length > 0) && (
                 <Paper className={classes.geoPaper} p="xl" radius="md">
                   <Group gap="xs" mb="lg">
-                    <ThemeIcon variant="light" color="cyan.5" radius="md">
+                    <ThemeIcon variant="light" color="verde" radius="md">
                       <IconPhoto size={20} />
                     </ThemeIcon>
                     <Title order={4} className={classes.geoTitle}>
-                      FOTOS Y AUDIOS
+                      Fotos y audios
                     </Title>
                   </Group>
-                  <Text size="xs" c="gray.6" mb="md">
+                  <Text size="xs" c="dimmed" mb="md">
                     Capturados desde la app móvil. Solo lectura.
                   </Text>
 
                   {values.fotos?.length > 0 && (
                     <Box mb={values.audios?.length > 0 ? "lg" : 0}>
-                      <Text size="xs" fw={700} c="gray.5" mb={8} lts="1px">
-                        FOTOS ({values.fotos.length})
+                      <Text size="xs" fw={700} c="dimmed" mb={8}>
+                        Fotos ({values.fotos.length})
                       </Text>
                       <Group gap="sm">
                         {values.fotos.map((url, i) => (
@@ -919,10 +905,10 @@ export default function FormularioDinamico({
                             style={{
                               width: 84,
                               height: 84,
-                              borderRadius: 8,
+                              borderRadius: 12,
                               overflow: "hidden",
                               cursor: "pointer",
-                              border: "1px solid var(--mantine-color-gray-7)",
+                              border: "1px solid var(--border)",
                             }}
                           >
                             <img
@@ -942,15 +928,15 @@ export default function FormularioDinamico({
 
                   {values.audios?.length > 0 && (
                     <Box>
-                      <Text size="xs" fw={700} c="gray.5" mb={8} lts="1px">
-                        NOTAS DE VOZ ({values.audios.length})
+                      <Text size="xs" fw={700} c="dimmed" mb={8}>
+                        Notas de voz ({values.audios.length})
                       </Text>
                       <Stack gap="xs">
                         {values.audios.map((url, i) => (
                           <Group key={i} gap="xs" wrap="nowrap">
                             <ThemeIcon
                               variant="light"
-                              color="cyan.5"
+                              color="verde"
                               size="sm"
                               radius="xl"
                             >
@@ -979,8 +965,8 @@ export default function FormularioDinamico({
                 leftSection={<IconDeviceFloppy size={20} />}
               >
                 {initialData?.id
-                  ? "GUARDAR ACTUALIZACIÓN"
-                  : "REGISTRAR INFORMACIÓN"}
+                  ? "Guardar actualización"
+                  : "Registrar información"}
               </Button>
             )}
           </Stack>
@@ -992,7 +978,7 @@ export default function FormularioDinamico({
           setInlineAddModal({ open: false, field: "", table: "" });
           setInlineAddValue("");
         }}
-        title={<Text fw={700}>Agregar nueva opción</Text>}
+        title={<TituloPanel icono={<IconPlus size={20} stroke={1.7} />} titulo="Agregar nueva opción" />}
         centered
         size="sm"
       >
@@ -1008,8 +994,8 @@ export default function FormularioDinamico({
           />
           <Group justify="flex-end">
             <Button
-              variant="subtle"
-              color="gray"
+              variant="default"
+              radius="xl"
               onClick={() => {
                 setInlineAddModal({ open: false, field: "", table: "" });
                 setInlineAddValue("");
@@ -1018,7 +1004,7 @@ export default function FormularioDinamico({
               Cancelar
             </Button>
             <Button
-              color="cyan"
+              radius="xl"
               onClick={handleInlineAdd}
               loading={inlineAddLoading}
               disabled={!inlineAddValue.trim()}

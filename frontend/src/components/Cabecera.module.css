@@ -1,0 +1,20 @@
+.cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  min-height: 4rem;
+  padding: 0.25rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in oklab, var(--background) 85%, transparent);
+  backdrop-filter: blur(16px);
+}
+.acciones { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.usuario { display: none; flex-direction: column; align-items: flex-end; line-height: 1.2; }
+.nombre { font-size: 0.875rem; font-weight: 700; color: var(--foreground); }
+.rol { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted-foreground); }
+@media (min-width: 640px) { .usuario { display: flex; } }

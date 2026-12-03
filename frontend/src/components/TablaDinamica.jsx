@@ -56,7 +56,8 @@ import {
   flexRender,
 } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { notifications } from "@mantine/notifications";
+import { toast, confirmarBorrado } from "../lib/feedback";
+import TituloPanel from "./TituloPanel";
 import { supabase } from "../lib/supabase";
 import PanelVinculaciones from "./PanelVinculaciones";
 import classes from "./TablaDinamica.module.css";
@@ -135,9 +136,9 @@ const MemoizedCell = ({ value, columnKey, isUserTable, onOpenFoto }) => {
     return (
       <Badge
         variant="light"
-        color="cyan"
+        color="verde"
         size="xs"
-        radius="xs"
+        radius="xl"
         leftSection={<IconMicrophone size={10} />}
       >
         {n}
@@ -166,9 +167,9 @@ const MemoizedCell = ({ value, columnKey, isUserTable, onOpenFoto }) => {
           >
             <Badge
               variant="light"
-              color={item.es_editor ? "cyan" : "blue"}
+              color={item.es_editor ? "verde" : "gray"}
               size="xs"
-              radius="xs"
+              radius="xl"
               leftSection={
                 item.es_editor ? (
                   <IconPencil size={10} />
@@ -225,8 +226,6 @@ const TablaDinamica = forwardRef(({ formulario, onEdit, onView, onNew }, ref) =>
   const [globalFilter, setGlobalFilter] = useState("");
   const [rowSelection, setRowSelection] = useState({});
   const [esEditorDelForm, setEsEditorDelForm] = useState(true);
-  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-  const [idsToDelete, setIdsToDelete] = useState([]);
   const [bulkReassignOpen, setBulkReassignOpen] = useState(false);
   const [tecnicos, setTecnicos] = useState([]);
   const [selectedTecnico, setSelectedTecnico] = useState(null);
@@ -319,12 +318,8 @@ const TablaDinamica = forwardRef(({ formulario, onEdit, onView, onNew }, ref) =>
           users?.map((u) => ({ value: u.user_id, label: u.nombre })) || [],
         );
       }
-    } catch (err) {
-      notifications.show({
-        title: "Error",
-        message: "Error de conexión",
-        color: "red",
-      });
+    } catch {
+      toast.error("Error de conexión");
     } finally {
       setLoading(false);
     }
@@ -354,27 +349,18 @@ const TablaDinamica = forwardRef(({ formulario, onEdit, onView, onNew }, ref) =>
         headers: { Authorization: `Bearer ${session.access_token}` },
       });
       if (error) throw error;
-      notifications.show({
-        title: "Éxito",
-        message: `Reasignados ${selectedIds.length} registros`,
-        color: "blue",
-      });
+      toast.ok(`Reasignados ${selectedIds.length} registros`);
       setBulkReassignOpen(false);
       setRowSelection({});
       fetchData();
     } catch (err) {
-      notifications.show({
-        title: "Error",
-        message: err.message,
-        color: "red",
-      });
+      toast.error(err.message);
     } finally {
       setIsUpdating(false);
     }
   };
 
-  const confirmDelete = async () => {
-    setDeleteModalOpen(false);
+  const confirmDelete = async (idsToDelete) => {
     setLoading(true);
     try {
       const {
@@ -393,16 +379,9 @@ const TablaDinamica = forwardRef(({ formulario, onEdit, onView, onNew }, ref) =>
         prev.filter((r) => !idsToDelete.includes(String(r.id || r.user_id))),
       );
       setRowSelection({});
-      notifications.show({
-        title: "Registros eliminados correctamente",
-        color: "blue",
-      });
+      toast.ok("Registros eliminados correctamente");
     } catch (err) {
-      notifications.show({
-        title: "Error",
-        message: err.message,
-        color: "red",
-      });
+      toast.error(err.message);
     } finally {
       setLoading(false);
     }
@@ -490,12 +469,12 @@ const TablaDinamica = forwardRef(({ formulario, onEdit, onView, onNew }, ref) =>
                 size={14}
                 color={
                   count > 0
-                    ? "var(--mantine-color-grape-6)"
+                    ? "var(--primary)"
                     : "var(--mantine-color-gray-5)"
                 }
               />
               {count > 0 && (
-                <Badge size="xs" variant="filled" color="grape" radius="xl">
+                <Badge size="xs" variant="filled" color="verde" radius="xl">
                   {count}
                 </Badge>
               )}
@@ -515,7 +494,7 @@ const TablaDinamica = forwardRef(({ formulario, onEdit, onView, onNew }, ref) =>
           <Badge
             color="orange.9"
             variant="filled"
-            radius="xs"
+            radius="xl"
             fw={900}
             size="xs"
           >
@@ -632,8 +611,9 @@ const TablaDinamica = forwardRef(({ formulario, onEdit, onView, onNew }, ref) =>
         <Box px="md" pt="md">
           <Alert
             variant="light"
-            color="blue"
-            title="Modo Lectura"
+            color="gray"
+            radius="lg"
+            title="Modo lectura"
             icon={<IconInfoCircle />}
           >
             Solo lectura. No tenés permisos de edición en este formulario.
@@ -651,16 +631,16 @@ const TablaDinamica = forwardRef(({ formulario, onEdit, onView, onNew }, ref) =>
         value={globalFilter ?? ''}
         onChange={e => setGlobalFilter(e.target.value)}
         size="sm"
-        radius="md"
+        radius="xl"
         style={{ width: 320 }}
       />
-      <Popover width={220} position="bottom-start" shadow="md" radius="md">
+      <Popover width={220} position="bottom-start" shadow="md" radius="xl">
         <Popover.Target>
           <Button
             variant="light"
             color="gray"
             size="sm"
-            radius="md"
+            radius="xl"
             leftSection={<IconLayoutColumns size={15} />}
           >
             Columnas
@@ -668,7 +648,7 @@ const TablaDinamica = forwardRef(({ formulario, onEdit, onView, onNew }, ref) =>
         </Popover.Target>
         <Popover.Dropdown>
           <Stack gap="xs">
-            <Text size="xs" fw={700} c="dimmed" lts="0.5px">COLUMNAS VISIBLES</Text>
+            <Text size="xs" fw={700} c="dimmed" lts="0.5px">Columnas visibles</Text>
             {table.getAllLeafColumns()
               .filter(col => col.id !== 'select' && col.id !== 'estado_huerfano')
               .map(col => (
@@ -684,7 +664,7 @@ const TablaDinamica = forwardRef(({ formulario, onEdit, onView, onNew }, ref) =>
                   }
                   checked={col.getIsVisible()}
                   onChange={col.getToggleVisibilityHandler()}
-                  color="cyan"
+                  color="verde"
                 />
               ))}
           </Stack>
@@ -692,9 +672,9 @@ const TablaDinamica = forwardRef(({ formulario, onEdit, onView, onNew }, ref) =>
       </Popover>
       <Button
         variant="light"
-        color="teal"
+        color="verde"
         size="sm"
-        radius="md"
+        radius="xl"
         leftSection={<IconFileSpreadsheet size={15} />}
         onClick={exportarCSV}
         disabled={rows.length === 0}
@@ -704,9 +684,9 @@ const TablaDinamica = forwardRef(({ formulario, onEdit, onView, onNew }, ref) =>
       {esEditorDelForm && onNew && (
     <Button
       variant="filled"
-      color="cyan"
+      color="verde"
       size="sm"
-      radius="md"
+      radius="xl"
       leftSection={<IconPlus size={15} />}
       onClick={onNew}
     >
@@ -860,7 +840,7 @@ const TablaDinamica = forwardRef(({ formulario, onEdit, onView, onNew }, ref) =>
           {data.length === 0 && !loading && (
             <Center p={100}>
               <Text c="dimmed" size="xs" fw={700}>
-                SIN REGISTROS
+                Sin registros
               </Text>
             </Center>
           )}
@@ -883,8 +863,8 @@ const TablaDinamica = forwardRef(({ formulario, onEdit, onView, onNew }, ref) =>
               <Group gap="lg" wrap="nowrap">
                 <Badge
                   size="lg"
-                  radius="sm"
-                  color="cyan"
+                  radius="xl"
+                  color="verde"
                   variant="filled"
                   fw={900}
                 >
@@ -895,8 +875,9 @@ const TablaDinamica = forwardRef(({ formulario, onEdit, onView, onNew }, ref) =>
                     <>
                       <Button
                         variant="light"
-                        color="cyan"
+                        color="verde"
                         size="compact-sm"
+                          radius="xl"
                         leftSection={<IconEye size={14} />}
                         onClick={() =>
                           onView(
@@ -908,12 +889,13 @@ const TablaDinamica = forwardRef(({ formulario, onEdit, onView, onNew }, ref) =>
                           )
                         }
                       >
-                        VER
+                        Ver
                       </Button>
                       <Button
                         variant="light"
-                        color="cyan"
+                        color="verde"
                         size="compact-sm"
+                          radius="xl"
                         leftSection={<IconEdit size={14} />}
                         onClick={() =>
                           onEdit(
@@ -925,17 +907,18 @@ const TablaDinamica = forwardRef(({ formulario, onEdit, onView, onNew }, ref) =>
                           )
                         }
                       >
-                        EDITAR
+                        Editar
                       </Button>
                       {formulario?.slug !== "users" && (
                         <Button
                           variant="light"
-                          color="grape"
+                          color="gray"
                           size="compact-sm"
+                          radius="xl"
                           leftSection={<IconLink size={14} />}
                           onClick={() => setVinculosRecordId(selectedRowsIds[0])}
                         >
-                          VÍNCULOS
+                          Vínculos
                         </Button>
                       )}
                     </>
@@ -943,8 +926,9 @@ const TablaDinamica = forwardRef(({ formulario, onEdit, onView, onNew }, ref) =>
                   {isOrphanMode ? (
                     <Button
                       variant="filled"
-                      color="orange.8"
+                      color="orange"
                       size="compact-sm"
+                          radius="xl"
                       leftSection={<IconUserPlus size={14} />}
                       onClick={() =>
                         selectedRowsIds.length === 1
@@ -958,19 +942,21 @@ const TablaDinamica = forwardRef(({ formulario, onEdit, onView, onNew }, ref) =>
                           : setBulkReassignOpen(true)
                       }
                     >
-                      REASIGNAR
+                      Reasignar
                     </Button>
                   ) : (
                     <Button
-                      color="red.7"
+                      color="red"
                       size="compact-sm"
+                          radius="xl"
                       leftSection={<IconTrash size={14} />}
-                      onClick={() => {
-                        setIdsToDelete(selectedRowsIds);
-                        setDeleteModalOpen(true);
+                      onClick={async () => {
+                        const ids = selectedRowsIds;
+                        const que = ids.length === 1 ? "1 registro" : `${ids.length} registros`;
+                        if (await confirmarBorrado(que, "Se eliminan de forma permanente.")) confirmDelete(ids);
                       }}
                     >
-                      ELIMINAR
+                      Eliminar
                     </Button>
                   )}
                 </Group>
@@ -992,9 +978,8 @@ const TablaDinamica = forwardRef(({ formulario, onEdit, onView, onNew }, ref) =>
       <Modal
         opened={bulkReassignOpen}
         onClose={() => setBulkReassignOpen(false)}
-        title={<Text fw={800}>Reasignación Masiva</Text>}
+        title={<TituloPanel icono={<IconUserPlus size={20} stroke={1.7} />} titulo="Reasignación masiva" />}
         centered
-        radius="md"
       >
         <Stack gap="md">
           <Text size="sm">
@@ -1011,48 +996,19 @@ const TablaDinamica = forwardRef(({ formulario, onEdit, onView, onNew }, ref) =>
           />
           <Group justify="flex-end" mt="md">
             <Button
-              variant="subtle"
-              color="gray"
+              variant="default"
+              radius="xl"
               onClick={() => setBulkReassignOpen(false)}
             >
               Cancelar
             </Button>
             <Button
-              color="orange.8"
+              radius="xl"
               onClick={handleBulkReassign}
               loading={isUpdating}
               disabled={!selectedTecnico}
             >
               Confirmar lote
-            </Button>
-          </Group>
-        </Stack>
-      </Modal>
-
-      <Modal
-        opened={deleteModalOpen}
-        onClose={() => setDeleteModalOpen(false)}
-        title={<Text fw={800}>Confirmar eliminación</Text>}
-        centered
-      >
-        <Stack gap="md">
-          <Group align="center" c="red.6" gap="xs">
-            <IconAlertTriangle size={24} stroke={2.5} />
-            <Text fw={700}>Acción Irreversible</Text>
-          </Group>
-          <Text size="sm" c="dimmed">
-            ¿Eliminás permanentemente <b>{idsToDelete.length}</b> registros?
-          </Text>
-          <Group justify="flex-end" mt="lg">
-            <Button
-              variant="subtle"
-              color="gray"
-              onClick={() => setDeleteModalOpen(false)}
-            >
-              Cancelar
-            </Button>
-            <Button color="red.6" onClick={confirmDelete}>
-              Eliminar
             </Button>
           </Group>
         </Stack>

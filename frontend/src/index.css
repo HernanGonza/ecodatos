@@ -1,6 +1,68 @@
-/* index.css - Adaptado para Mantine (sin Chakra) */
+/* Marca: Brandbook 2024 del Ministerio de Ecología y RNR de Misiones. Mismos tokens que la wiki y los demás sistemas Eco. */
+@font-face { font-family: 'Oak Sans'; src: url('/fonts/OakSans-Variable.ttf') format('truetype'); font-weight: 300 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Oak Sans'; src: url('/fonts/OakSans-Italic-Variable.ttf') format('truetype'); font-weight: 300 900; font-style: italic; font-display: swap; }
 
-/* Reset y base */
+:root {
+  --verde-900: #1f3329;
+  --verde-700: #3e6c51;
+  --oliva: #6f7f2a;
+  --verde-200: #cad6a6;
+  --amarillo: #f0e868;
+  --beige: #f5f3ef;
+  --rosa: #f5a5bf;
+  --rosa-fuerte: #c9346c;
+
+  --background: #f5f3ef;
+  --foreground: #1c2a22;
+  --card: #ffffff;
+  --card-foreground: #1c2a22;
+  --popover: #ffffff;
+  --popover-foreground: #1c2a22;
+  --primary: #3e6c51;
+  --primary-foreground: #ffffff;
+  --secondary: #e6ebe0;
+  --secondary-foreground: #1f3329;
+  --muted: #ece9e2;
+  --muted-foreground: #5d6a62;
+  --accent: #fbe3ea;
+  --accent-foreground: #8f1f4b;
+  --destructive: #c0392b;
+  --success: #2e7d4f;
+  --warning: #b7791f;
+  --border: #dedad0;
+  --input: #cfd3c8;
+  --ring: #3e6c51;
+  --radius: 0.9rem;
+
+  /* Mantine toma estos valores para el cuerpo y el texto. */
+  --mantine-color-body: var(--background);
+  --mantine-color-text: var(--foreground);
+}
+
+[data-mantine-color-scheme='dark'] {
+  --background: #0d1611;
+  --foreground: #e9efe9;
+  --card: #141f18;
+  --card-foreground: #e9efe9;
+  --popover: #141f18;
+  --popover-foreground: #e9efe9;
+  --primary: #86b99a;
+  --primary-foreground: #0d1611;
+  --secondary: #1b2a21;
+  --secondary-foreground: #d7e3d9;
+  --muted: #18251d;
+  --muted-foreground: #96a79b;
+  --accent: #3a1827;
+  --accent-foreground: #f5a5bf;
+  --destructive: #ef7a6d;
+  --success: #6fcf97;
+  --warning: #e6b450;
+  --border: #243329;
+  --input: #2e4035;
+  --ring: #86b99a;
+}
+
+html { scroll-behavior: smooth; }
 html,
 body,
 #root {
@@ -8,8 +70,11 @@ body,
   width: 100%;
   margin: 0;
   padding: 0;
-  background-color: #171923; /* tu gray.900 base */
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: 'Oak Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 /* Evitar saltos visuales al abrir drawers/modales */
@@ -19,68 +84,91 @@ body {
   margin-right: 0 !important;
 }
 
-/* Scroll global personalizado (manteniendo tu estilo cyan sutil) */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.15);
-  border-radius: 10px;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(0, 255, 255, 0.25); /* cyan sutil */
-  border-radius: 10px;
-  border: 2px solid transparent;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 255, 255, 0.45);
-}
-
-/* Firefox */
+/* Barra de scroll fina, igual que en los demás sistemas Eco */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(0, 255, 255, 0.25) transparent;
-}
-
-/* Eliminar highlight azul en móviles */
-* {
+  scrollbar-color: color-mix(in oklab, var(--foreground) 22%, transparent) transparent;
   -webkit-tap-highlight-color: transparent;
 }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--foreground) 22%, transparent); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: color-mix(in oklab, var(--foreground) 38%, transparent); }
+
+::selection { background: color-mix(in oklab, var(--rosa) 55%, transparent); }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 4px; }
+
+/* La "manito" en todo lo que se puede accionar (igual en todos los sistemas Eco). */
+button:not(:disabled),
+[role='button']:not([aria-disabled='true']),
+[role='menuitem']:not([data-disabled]),
+[role='option']:not([aria-disabled='true']),
+[role='tab'],
+select:not(:disabled),
+summary,
+label[for],
+input[type='checkbox']:not(:disabled),
+input[type='radio']:not(:disabled),
+input[type='file']:not(:disabled),
+input[type='submit']:not(:disabled) { cursor: pointer; }
 
 /* Mejorar scroll en componentes de Mantine (ScrollArea, Drawer, Modal) */
 .mantine-ScrollArea-root,
 .mantine-Drawer-body,
 .mantine-Modal-body,
-.mantine-Paper-root {
-  overflow: auto !important;
-}
+.mantine-Paper-root { overflow: auto !important; }
 
-/* Forzar z-index alto para notificaciones de Mantine (si usás @mantine/notifications) */
+/* Notificaciones de Mantine por encima de todo (mientras queden) */
 .mantine-Notifications-root,
-.mantine-Notification-root {
-  z-index: 99999 !important;
+.mantine-Notification-root { z-index: 99999 !important; }
+
+/* Animaciones de la marca (las mismas de la wiki y el portal) */
+@keyframes eco-respirar { 0%, 100% { transform: scale(1) rotate(-3deg); } 50% { transform: scale(1.05) rotate(3deg); } }
+@keyframes eco-entrada {
+  0% { opacity: 0; scale: 0.5; transform: rotate(-40deg); }
+  55% { opacity: 1; scale: 1.08; transform: rotate(6deg); }
+  78% { scale: 0.98; transform: rotate(-2deg); }
+  100% { opacity: 1; scale: 1; transform: rotate(0deg); }
+}
+@keyframes eco-flotar { 0%, 100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0 -10px; rotate: 4deg; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.95) translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.flor-entrada {
+  filter: drop-shadow(0 25px 25px rgb(0 0 0 / 0.15));
+  animation: eco-entrada 0.9s cubic-bezier(0.22, 1, 0.36, 1) both, eco-flotar 7s ease-in-out 0.9s infinite;
 }
 
-/* Opcional: si querés que el scroll thumb sea más visible en modo light */
-@media (prefers-color-scheme: light) {
-  ::-webkit-scrollbar-thumb {
-    background: rgba(0, 150, 150, 0.35); /* cyan más oscuro en light */
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: rgba(0, 150, 150, 0.55);
-  }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .flor-entrada { animation: none; }
 }
 
-[data-mantine-color-scheme='dark'] body {
-  color: white;
-  background-color: #171923;
+/* SweetAlert2 con la marca (idéntico a la wiki) */
+.swal2-container { z-index: 100000 !important; font-family: 'Oak Sans', system-ui, sans-serif; }
+.swal2-popup.eco-swal {
+  background: var(--card); color: var(--card-foreground);
+  border: 1px solid var(--border); border-radius: calc(var(--radius) + 8px);
+  box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.35);
+  padding: 1.75rem 1.5rem 1.5rem;
 }
+.eco-swal .swal2-title { font-weight: 700; font-size: 1.3rem; color: var(--foreground); }
+.eco-swal .swal2-html-container { color: var(--muted-foreground); font-size: 0.95rem; }
+.eco-swal .swal2-actions { gap: 0.6rem; }
+.eco-swal .swal2-actions button { border: 0; cursor: pointer; font: inherit; border-radius: 999px; font-weight: 600; padding: 0.6rem 1.3rem; box-shadow: none; transition: transform 0.15s, filter 0.15s; }
+.eco-swal .swal2-actions button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.eco-swal .swal2-confirm { background: var(--primary); color: var(--primary-foreground); }
+.eco-swal .swal2-confirm.swal-peligro { background: var(--destructive); color: #fff; }
+.eco-swal .swal2-cancel { background: var(--secondary); color: var(--secondary-foreground); }
+.eco-swal .swal2-input, .eco-swal .swal2-textarea {
+  background: var(--background); color: var(--foreground); border: 1px solid var(--input); border-radius: calc(var(--radius) - 2px); box-shadow: none;
+}
+.eco-swal .swal2-input:focus { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 25%, transparent); }
+.swal2-popup.eco-toast { background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: 999px; box-shadow: 0 12px 40px -12px rgb(0 0 0 / 0.35); padding: 0.6rem 1rem; }
+.eco-toast .swal2-title { font-size: 0.92rem; font-weight: 600; margin: 0 0.5rem; }
+.eco-toast .swal2-timer-progress-bar { background: var(--primary); }
+.swal2-icon.swal2-success [class^='swal2-success-line'] { background-color: var(--success) !important; }
+.swal2-icon.swal2-success .swal2-success-ring { border-color: color-mix(in oklab, var(--success) 30%, transparent) !important; }
 
-[data-mantine-color-scheme='light'] body {
-  color: #1A202C; /* gray.800 de chakra para texto en modo claro */
-  background-color: #f7fafc; /* fondo claro */
-}
+/* Logo compacto: en pantallas chicas queda solo la flor (igual que en la wiki). */
+@media (max-width: 639px) { .logo-texto-compacto { display: none; } }

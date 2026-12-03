@@ -1,17 +1,14 @@
 import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { useMantineColorScheme, Box } from '@mantine/core';
+import { Box } from '@mantine/core';
 import { motion, AnimatePresence } from 'framer-motion';
 import BrandLoader from '../components/BrandLoader';
 
 export default function ProtectedRoute({ children }) {
   const { user, loading: authLoading } = useAuth();
   const [isAnimationDone, setIsAnimationDone] = useState(false);
-  const { colorScheme } = useMantineColorScheme();
-  const isDark = colorScheme === 'dark';
-
-  const bgColor = isDark ? 'var(--mantine-color-gray-9)' : 'var(--mantine-color-gray-0)';
+  const bgColor = 'var(--background)';
 
   if (!authLoading && !user) return <Navigate to="/" replace />;
 

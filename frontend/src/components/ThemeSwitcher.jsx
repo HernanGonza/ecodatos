@@ -18,7 +18,7 @@ export default function ThemeSwitcher() {
       <ActionIcon
         onClick={() => toggleColorScheme()}
         variant="subtle"
-        color="gray" // Usamos gris para el estado base estilo Chakra
+        color="gray"
         size="lg"
         radius="md"
         className={classes.actionIcon}
@@ -35,7 +35,7 @@ export default function ThemeSwitcher() {
             <IconMoon 
               size={20} 
               stroke={2} 
-              color="var(--mantine-color-cyan-7)" 
+              color="var(--primary)" 
             />
           )}
         </Box>

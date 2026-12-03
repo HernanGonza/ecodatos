@@ -9,6 +9,11 @@ import {
 import { supabase } from "../lib/supabase";
 import classes from './RelationalSelect.module.css';
 
+const humanizar = (t) => {
+  const x = String(t).replace(/[-_]/g, ' ');
+  return x.charAt(0).toUpperCase() + x.slice(1);
+};
+
 export default function RelationalSelect({ field, value, onChange, disabled }) {
   const [options, setOptions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -59,7 +64,7 @@ export default function RelationalSelect({ field, value, onChange, disabled }) {
     return (
       <Box>
         <Text c="red.6" size="xs" fw={700}>
-          ERROR: {field.label || field.campo.toUpperCase()}
+          No se pudo cargar: {field.label || humanizar(field.campo)}
         </Text>
         <Text c="dimmed" size="xs">{error}</Text>
       </Box>
@@ -69,7 +74,7 @@ export default function RelationalSelect({ field, value, onChange, disabled }) {
   return (
     <Box className={classes.wrapper}>
       <Select
-        label={field.label || field.campo.toUpperCase()}
+        label={field.label || humanizar(field.campo)}
         placeholder={loading ? "Cargando..." : "Seleccionar opción"}
         value={value ? String(value) : null}
         onChange={(val) => onChange(val)}
@@ -89,13 +94,13 @@ export default function RelationalSelect({ field, value, onChange, disabled }) {
           dropdown: classes.selectDropdown,
           option: classes.selectOption
         }}
-        rightSection={loading ? <Loader size={14} color="cyan.6" /> : null}
+        rightSection={loading ? <Loader size={14} color="verde" /> : null}
       />
       
       {loading && !options.length && (
         <Box className={classes.loaderWrapper}>
-          <Text size="10px" fw={700} c="cyan.6" style={{ letterSpacing: '0.5px' }}>
-            SINCRONIZANDO DATOS...
+          <Text size="xs" fw={600} c="verde">
+            Sincronizando datos...
           </Text>
         </Box>
       )}

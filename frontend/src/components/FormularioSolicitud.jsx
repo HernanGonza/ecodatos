@@ -8,7 +8,7 @@ import {
   IconUser, IconMail, IconShieldLock, IconCheck, 
   IconX, IconRotate, IconInfoCircle 
 } from '@tabler/icons-react';
-import { notifications } from '@mantine/notifications';
+import { alerta, toast } from '../lib/feedback';
 import { supabase } from '../lib/supabase';
 import classes from './FormularioSolicitud.module.css';
 
@@ -166,14 +166,10 @@ export default function FormularioSolicitud({ userRole, onSuccess, initialData, 
 
       if (error || data?.error) throw new Error(error?.message || data?.error);
 
-      notifications.show({
-        title: formData.tipo === 'update' ? 'Solicitud de cambio enviada' : 'Solicitud enviada',
-        message: 'Los administradores la revisarán a la brevedad',
-        color: 'teal'
-      });
+      toast.ok(formData.tipo === 'update' ? 'Solicitud de cambio enviada: la revisarán a la brevedad' : 'Solicitud enviada: la revisarán a la brevedad');
       onSuccess?.();
     } catch (err) {
-      notifications.show({ title: 'Error', message: err.message, color: 'red' });
+      alerta('No se pudo enviar', err.message, 'error');
     } finally {
       setLoading(false);
     }
@@ -182,11 +178,7 @@ export default function FormularioSolicitud({ userRole, onSuccess, initialData, 
   // Acciones del superadmin
   const handleAccion = async (accion) => {
     if (accion !== 'aprobada' && !motivo.trim()) {
-      notifications.show({ 
-        title: 'Falta el motivo', 
-        message: 'Escribí el motivo antes de rechazar o devolver para revisión', 
-        color: 'orange' 
-      });
+      alerta('Falta el motivo', 'Escribí el motivo antes de rechazar o devolver para revisión', 'warning');
       return;
     }
 
@@ -204,7 +196,7 @@ export default function FormularioSolicitud({ userRole, onSuccess, initialData, 
           headers: { Authorization: `Bearer ${session?.access_token}` },
         });
         if (error || data?.error) throw new Error(error?.message || data?.error);
-        notifications.show({ title: 'Aprobada', message: 'Solicitud enviada a la cola de procesamiento', color: 'teal' });
+        toast.ok('Solicitud aprobada: enviada a la cola de procesamiento');
       } else {
         // Rechazar o devolver para revisión → solicitudes-reject
         const { data, error } = await supabase.functions.invoke('solicitudes-reject', {
@@ -216,16 +208,12 @@ export default function FormularioSolicitud({ userRole, onSuccess, initialData, 
           headers: { Authorization: `Bearer ${session?.access_token}` },
         });
         if (error || data?.error) throw new Error(error?.message || data?.error);
-        notifications.show({ 
-          title: accion === 'rechazada' ? 'Solicitud rechazada' : 'Devuelta para revisión',
-          message: 'Se notificó al solicitante por email', 
-          color: accion === 'rechazada' ? 'red' : 'orange' 
-        });
+        toast.info(`${accion === 'rechazada' ? 'Solicitud rechazada' : 'Devuelta para revisión'}: se notificó al solicitante por email`);
       }
 
       onSuccess?.();
     } catch (err) {
-      notifications.show({ title: 'Error', message: err.message, color: 'red' });
+      alerta('No se pudo completar la acción', err.message, 'error');
     } finally {
       setAccionando(null);
     }
@@ -249,7 +237,7 @@ export default function FormularioSolicitud({ userRole, onSuccess, initialData, 
         {isSuperadmin && (
           <Alert 
             icon={<IconInfoCircle size={16} />} 
-            color={formData.tipo === 'update' ? 'blue' : 'teal'} 
+            color={formData.tipo === 'update' ? 'gray' : 'verde'} 
             variant="light" 
             mb="lg"
           >
@@ -311,7 +299,7 @@ export default function FormularioSolicitud({ userRole, onSuccess, initialData, 
             />
 
             <Box>
-              <Text className={classes.label} mb={5}>ÁREAS DONDE PUEDE EDITAR</Text>
+              <Text className={classes.label} mb={5}>Áreas donde puede editar</Text>
               <Paper p="md" withBorder className={isAdminOrSuper || isReadOnly ? classes.areaPaperDisabled : classes.areaPaper}>
                 <Checkbox.Group
                   value={formData.areas_edit}
@@ -339,7 +327,7 @@ export default function FormularioSolicitud({ userRole, onSuccess, initialData, 
 
             {(isReadOnly ? formData.forms_edit.length > 0 : formsEditDisponibles.length > 0) && (
               <Box>
-                <Text className={classes.label} mb={5}>FORMULARIOS PARA EDITAR</Text>
+                <Text className={classes.label} mb={5}>Formularios para editar</Text>
                 <Paper p="md" withBorder className={isAdminOrSuper || isReadOnly ? classes.areaPaperDisabled : classes.areaPaper}>
                   <Checkbox.Group
                     value={formData.forms_edit}
@@ -373,9 +361,9 @@ export default function FormularioSolicitud({ userRole, onSuccess, initialData, 
                 <Collapse in={mostrarLectura}>
                   <Stack mt={isReadOnly ? 0 : "md"} gap="lg">
                     <Divider
-                      label={<Text className={classes.dividerLabel} c="blue">Permisos de Lectura</Text>}
+                      label={<Text className={classes.dividerLabel}>Permisos de lectura</Text>}
                       labelPosition="center"
-                      color="blue"
+                      
                     />
 
                     {!isReadOnly && (
@@ -387,8 +375,8 @@ export default function FormularioSolicitud({ userRole, onSuccess, initialData, 
                     )}
 
                     <Box>
-                      <Text className={classes.label} c="blue" mb={5}>ÁREAS DE SOLO LECTURA (opcional)</Text>
-                      <Paper p="md" withBorder style={{ borderColor: 'var(--mantine-color-blue-2)' }}>
+                      <Text className={classes.label} mb={5}>Áreas de solo lectura (opcional)</Text>
+                      <Paper p="md" withBorder style={{ borderColor: 'var(--border)' }}>
                         <Checkbox.Group
                           value={formData.areas_read}
                           onChange={(val) => !isReadOnly && setFormData(prev => ({ ...prev, areas_read: val }))}
@@ -409,8 +397,8 @@ export default function FormularioSolicitud({ userRole, onSuccess, initialData, 
 
                     {(isReadOnly ? formData.forms_read.length > 0 : formsReadDisponibles.length > 0) && (
                       <Box>
-                        <Text className={classes.label} c="blue" mb={5}>FORMULARIOS DE SOLO LECTURA</Text>
-                        <Paper p="md" withBorder style={{ borderColor: 'var(--mantine-color-blue-2)' }}>
+                        <Text className={classes.label} mb={5}>Formularios de solo lectura</Text>
+                        <Paper p="md" withBorder style={{ borderColor: 'var(--border)' }}>
                           <Checkbox.Group
                             value={formData.forms_read}
                             onChange={(val) => !isReadOnly && setFormData(prev => ({ ...prev, forms_read: val, forms_edit: prev.forms_edit.filter((id) => !val.includes(id)) }))}
@@ -442,7 +430,7 @@ export default function FormularioSolicitud({ userRole, onSuccess, initialData, 
               <>
                 <Divider
                   my="sm"
-                  label={<Text className={classes.dividerLabel} c="orange">Decisión del Administrador</Text>}
+                  label={<Text className={classes.dividerLabel}>Decisión del administrador</Text>}
                   labelPosition="center"
                   color="orange"
                 />
@@ -477,17 +465,17 @@ export default function FormularioSolicitud({ userRole, onSuccess, initialData, 
                     disabled={!!accionando && accionando !== 'revision'}
                     onClick={() => handleAccion('revision')}
                   >
-                    DEVOLVER PARA REVISIÓN
+                    Devolver para revisión
                   </Button>
                   <Button
                     variant="filled"
-                    color="teal.7"
+                    radius="xl"
                     leftSection={<IconCheck size={16} />}
                     loading={accionando === 'aprobada'}
                     disabled={!!accionando && accionando !== 'aprobada'}
                     onClick={() => handleAccion('aprobada')}
                   >
-                    APROBAR
+                    Aprobar
                   </Button>
                 </Group>
               </>
@@ -500,10 +488,10 @@ export default function FormularioSolicitud({ userRole, onSuccess, initialData, 
                 loading={loading}
                 fullWidth
                 mt="xl"
-                color={formData.tipo === 'update' ? 'blue' : 'brand'}
+                
                 className={classes.submitButton}
               >
-                {formData.tipo === 'update' ? 'SOLICITAR CAMBIO' : 'ENVIAR SOLICITUD'}
+                {formData.tipo === 'update' ? 'Solicitar cambio' : 'Enviar solicitud'}
               </Button>
             )}
 

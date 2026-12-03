@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import {
   Box, Group, Text, Button, Loader, Center, Stack,
-  Badge, ActionIcon, Tooltip, useMantineColorScheme,
+  Badge, ActionIcon, Tooltip,
 } from '@mantine/core';
 import { IconArrowLeft, IconRefresh, IconMap2, IconUser } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
@@ -32,8 +32,6 @@ async function generateGeolyticToken(email) {
 export default function MapaGeolytic() {
   const { user } = useAuth();
   const navigate  = useNavigate();
-  const { colorScheme } = useMantineColorScheme();
-  const isDark = colorScheme === 'dark';
 
   const [loading,     setLoading]     = useState(true);
   const [iframeKey,   setIframeKey]   = useState(0);
@@ -65,32 +63,32 @@ export default function MapaGeolytic() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          borderBottom: `1px solid ${isDark ? 'var(--mantine-color-dark-4)' : 'var(--mantine-color-gray-3)'}`,
-          background: isDark ? 'var(--mantine-color-dark-7)' : 'white',
+          borderBottom: '1px solid var(--border)',
+          background: 'var(--background)',
         }}
       >
         {/* Izquierda: volver */}
         <Button
-          variant="subtle"
-          color="cyan"
+          variant="default"
+          radius="xl"
           size="sm"
           leftSection={<IconArrowLeft size={16} />}
           onClick={() => navigate('/formularios')}
         >
-          Volver a EcoDatos
+          Volver a ECOdatos
         </Button>
 
         {/* Centro: título + badge */}
         <Group gap="xs">
-          <IconMap2 size={18} color="var(--mantine-color-cyan-5)" />
-          <Text fw={800} size="sm" lts="1.5px" tt="uppercase" c="cyan.5">
+          <IconMap2 size={18} color="var(--primary)" />
+          <Text fw={700} size="sm" c="var(--foreground)">
             Visor de Mapas
           </Text>
           {loading && (
-            <Badge color="yellow" variant="dot" size="sm">Cargando...</Badge>
+            <Badge color="yellow" variant="dot" size="sm" radius="xl">Cargando...</Badge>
           )}
           {!loading && (
-            <Badge color="green" variant="dot" size="sm">Conectado</Badge>
+            <Badge color="verde" variant="dot" size="sm" radius="xl">Conectado</Badge>
           )}
         </Group>
 
@@ -103,7 +101,8 @@ export default function MapaGeolytic() {
           <Tooltip label="Recargar mapa" withArrow>
             <ActionIcon
               variant="light"
-              color="cyan"
+              color="verde"
+              radius="xl"
               size="sm"
               onClick={reload}
               loading={loading}
@@ -117,11 +116,11 @@ export default function MapaGeolytic() {
       {/* ── IFRAME ÁREA ── */}
       <Box style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
         {loading && (
-          <Center style={{ position: 'absolute', inset: 0, zIndex: 10, background: isDark ? 'var(--mantine-color-dark-8)' : 'var(--mantine-color-gray-0)' }}>
+          <Center style={{ position: 'absolute', inset: 0, zIndex: 10, background: 'var(--secondary)' }}>
             <Stack align="center" gap="sm">
-              <Loader color="cyan" size="lg" type="bars" />
-              <Text size="sm" c="cyan.5" fw={700} lts="1px">
-                ESTABLECIENDO CONEXIÓN SEGURA...
+              <Loader color="verde" size="lg" />
+              <Text size="sm" c="dimmed" fw={600}>
+                Estableciendo conexión segura...
               </Text>
             </Stack>
           </Center>

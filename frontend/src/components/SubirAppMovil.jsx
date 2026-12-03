@@ -12,7 +12,8 @@ import {
   Alert,
 } from "@mantine/core";
 import { IconUpload, IconApps, IconInfoCircle } from "@tabler/icons-react";
-import { notifications } from "@mantine/notifications";
+import { alerta, toast } from "../lib/feedback";
+import TituloPanel from "./TituloPanel";
 import { supabase } from "../lib/supabase";
 
 // Una sola app para todo el sistema. El slug es fijo (la tabla mobile_apps lo
@@ -78,19 +79,11 @@ export default function SubirAppMovil({ opened, onClose, onSuccess, appActual })
         console.error("No se pudieron desactivar versiones anteriores:", deErr);
       }
 
-      notifications.show({
-        title: "Versión publicada",
-        message: `${nombre.trim()} v${versionLimpia} ya está disponible para descargar.`,
-        color: "green",
-      });
+      toast.ok(`${nombre.trim()} v${versionLimpia} ya está disponible para descargar`);
       onSuccess?.();
     } catch (err) {
       console.error(err);
-      notifications.show({
-        title: "Error al subir la app",
-        message: err.message || "Ocurrió un error inesperado.",
-        color: "red",
-      });
+      alerta("Error al subir la app", err.message || "Ocurrió un error inesperado.", "error");
     } finally {
       setSubiendo(false);
     }
@@ -101,21 +94,11 @@ export default function SubirAppMovil({ opened, onClose, onSuccess, appActual })
       opened={opened}
       onClose={subiendo ? () => {} : onClose}
       centered
-      radius="lg"
       lockScroll={false}
       closeOnClickOutside={!subiendo}
       withCloseButton={!subiendo}
-      overlayProps={{ backgroundOpacity: 0.7, blur: 8 }}
-      title={
-        <Group gap="xs">
-          <ThemeIcon variant="light" color="green.6" size="lg" radius="md">
-            <IconApps size={20} />
-          </ThemeIcon>
-          <Text fw={800} lts="0.5px">
-            SUBIR NUEVA VERSIÓN
-          </Text>
-        </Group>
-      }
+      overlayProps={{ backgroundOpacity: 0.45, blur: 4 }}
+      title={<TituloPanel icono={<IconApps size={20} stroke={1.7} />} titulo="Subir nueva versión" />}
     >
       <Stack gap="md">
         <FileInput
@@ -131,7 +114,7 @@ export default function SubirAppMovil({ opened, onClose, onSuccess, appActual })
 
         <TextInput
           label="Nombre"
-          placeholder="EcoDatos"
+          placeholder="ECOdatos"
           value={nombre}
           onChange={(e) => setNombre(e.currentTarget.value)}
           required
@@ -160,6 +143,7 @@ export default function SubirAppMovil({ opened, onClose, onSuccess, appActual })
           <Alert
             variant="light"
             color="gray"
+            radius="lg"
             icon={<IconInfoCircle size={16} />}
             p="xs"
           >
@@ -171,18 +155,17 @@ export default function SubirAppMovil({ opened, onClose, onSuccess, appActual })
         )}
 
         <Button
-          color="green.7"
           fullWidth
           size="md"
-          radius="md"
+          radius="xl"
           leftSection={<IconUpload size={16} />}
           loading={subiendo}
           disabled={!puedeSubir}
           onClick={handleSubmit}
           mt="xs"
-          style={{ fontWeight: 800 }}
+          fw={700}
         >
-          {subiendo ? "SUBIENDO..." : "PUBLICAR VERSIÓN"}
+          {subiendo ? "Subiendo..." : "Publicar versión"}
         </Button>
       </Stack>
     </Modal>

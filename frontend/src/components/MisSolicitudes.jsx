@@ -17,20 +17,21 @@ import {
   flexRender,
 } from '@tanstack/react-table';
 import { useDisclosure } from '@mantine/hooks';
-import { notifications } from '@mantine/notifications';
+import { alerta, toast } from '../lib/feedback';
+import TituloPanel from './TituloPanel';
 import { supabase } from '../lib/supabase';
 import FormularioSolicitud from './FormularioSolicitud';
 import classes from './MisSolicitudes.module.css';
 
 const estadoBadge = (estado) => {
   if (estado === 'aprobada') return (
-    <Badge color="teal" variant="filled" size="sm" leftSection={<IconCheck size={10} />}>Aprobada</Badge>
+    <Badge color="verde" variant="filled" size="sm" leftSection={<IconCheck size={10} />}>Aprobada</Badge>
   );
   if (estado === 'rechazada') return (
     <Badge color="red" variant="filled" size="sm" leftSection={<IconX size={10} />}>Rechazada</Badge>
   );
   if (estado === 'revision') return (
-    <Badge color="orange" variant="light" size="sm" leftSection={<IconRotate size={10} />}>En Revisión</Badge>
+    <Badge color="orange" variant="light" size="sm" leftSection={<IconRotate size={10} />}>En revisión</Badge>
   );
   return (
     <Badge color="yellow" variant="light" size="sm" leftSection={<IconClock size={10} />}>Pendiente</Badge>
@@ -67,7 +68,7 @@ export default function MisSolicitudes({ userRole }) {
       setHistorial(all.filter(s => s.estado === 'aprobada' || s.estado === 'rechazada'));
       setRowSelection({});
     } catch (err) {
-      notifications.show({ title: 'Error', message: err.message, color: 'red' });
+      alerta('No se pudo completar la acción', err.message, 'error');
     } finally {
       setLoading(false);
     }
@@ -87,15 +88,11 @@ export default function MisSolicitudes({ userRole }) {
           headers: { Authorization: `Bearer ${session?.access_token}` },
         })
       ));
-      notifications.show({
-        title: 'Reiteración enviada',
-        message: `${selectedIds.length} solicitud${selectedIds.length > 1 ? 'es reiteradas' : ' reiterada'} correctamente`,
-        color: 'teal'
-      });
+      toast.ok(`${selectedIds.length} solicitud${selectedIds.length > 1 ? 'es reiteradas' : ' reiterada'} correctamente`);
       setRowSelection({});
       fetchSolicitudes();
     } catch (err) {
-      notifications.show({ title: 'Error', message: err.message, color: 'red' });
+      alerta('No se pudo completar la acción', err.message, 'error');
     } finally {
       setReiterando(false);
     }
@@ -124,14 +121,14 @@ export default function MisSolicitudes({ userRole }) {
           checked={table.getIsAllRowsSelected()}
           indeterminate={table.getIsSomeRowsSelected()}
           onChange={table.getToggleAllRowsSelectedHandler()}
-          color="cyan"
+          color="verde"
         />
       ),
       cell: ({ row }) => (
         <Checkbox
           checked={row.getIsSelected()}
           onChange={row.getToggleSelectedHandler()}
-          color="cyan"
+          color="verde"
         />
       ),
     },
@@ -141,7 +138,7 @@ export default function MisSolicitudes({ userRole }) {
       cell: info => {
         const isUpdate = info.getValue() === 'update';
         return (
-          <Badge variant="dot" color={isUpdate ? "blue" : "teal"} size="sm"
+          <Badge variant="dot" color={isUpdate ? "gray" : "verde"} size="sm"
             styles={{ root: { textTransform: 'none' } }}>
             {isUpdate ? 'Actualización' : 'Nuevo Ingreso'}
           </Badge>
@@ -150,7 +147,7 @@ export default function MisSolicitudes({ userRole }) {
     },
     {
       accessorKey: 'nombre_completo',
-      header: 'USUARIO',
+      header: 'Usuario',
       cell: info => (
         <Stack gap={0}>
           <Text size="sm" fw={600}>{info.getValue()}</Text>
@@ -160,14 +157,14 @@ export default function MisSolicitudes({ userRole }) {
     },
     {
       accessorKey: 'roles',
-      header: 'ROL SOLICITADO',
+      header: 'Rol solicitado',
       cell: info => (
         <Badge variant="light" color="gray" size="sm">{info.getValue()?.nombre || '—'}</Badge>
       ),
     },
     {
       accessorKey: 'estado',
-      header: 'ESTADO',
+      header: 'Estado',
       cell: info => estadoBadge(info.getValue()),
     },
     {
@@ -219,7 +216,7 @@ export default function MisSolicitudes({ userRole }) {
       <Group gap="xs">
         {icon}
         <Text size="sm" fw={800} c={color}>{title}</Text>
-        <Badge color={color} variant="filled" size="sm" radius="sm">{count}</Badge>
+        <Badge color={color} variant="filled" size="sm" radius="xl">{count}</Badge>
       </Group>
       <TextInput
         placeholder="Filtrar..."
@@ -227,7 +224,7 @@ export default function MisSolicitudes({ userRole }) {
         value={search}
         onChange={e => onSearch(e.target.value)}
         size="xs"
-        radius="sm"
+        radius="xl"
         style={{ width: 180 }}
       />
     </Group>
@@ -247,13 +244,13 @@ export default function MisSolicitudes({ userRole }) {
                 else rows.forEach(r => { delete newSel[r.id]; });
                 setRowSelection(newSel);
               }}
-              color="cyan"
+              color="verde"
             />
           </Table.Th>
           <Table.Th><Text size="xs" fw={800} className={classes.headerText}>TIPO</Text></Table.Th>
-          <Table.Th><Text size="xs" fw={800} className={classes.headerText}>USUARIO</Text></Table.Th>
-          <Table.Th><Text size="xs" fw={800} className={classes.headerText}>ROL SOLICITADO</Text></Table.Th>
-          <Table.Th><Text size="xs" fw={800} className={classes.headerText}>ESTADO</Text></Table.Th>
+          <Table.Th><Text size="xs" fw={800} className={classes.headerText}>Usuario</Text></Table.Th>
+          <Table.Th><Text size="xs" fw={800} className={classes.headerText}>Rol solicitado</Text></Table.Th>
+          <Table.Th><Text size="xs" fw={800} className={classes.headerText}>Estado</Text></Table.Th>
           <Table.Th ta="center"><Text size="xs" fw={800} className={classes.headerText}>REIT.</Text></Table.Th>
           <Table.Th ta="center"><Text size="xs" fw={800} className={classes.headerText}>FECHA</Text></Table.Th>
         </Table.Tr>
@@ -270,11 +267,11 @@ export default function MisSolicitudes({ userRole }) {
                   else delete newSel[sol.id];
                   setRowSelection(newSel);
                 }}
-                color="cyan"
+                color="verde"
               />
             </Table.Td>
             <Table.Td>
-              <Badge variant="dot" color={sol.tipo === 'update' ? "blue" : "teal"} size="sm"
+              <Badge variant="dot" color={sol.tipo === 'update' ? "gray" : "verde"} size="sm"
                 styles={{ root: { textTransform: 'none' } }}>
                 {sol.tipo === 'update' ? 'Actualización' : 'Nuevo Ingreso'}
               </Badge>
@@ -310,7 +307,7 @@ export default function MisSolicitudes({ userRole }) {
       <Modal
         opened={opened}
         onClose={close}
-        title={<Text fw={800}>{selectedData?.estado === 'revision' ? 'CORREGIR SOLICITUD' : 'SOLICITAR CAMBIO DE PERMISOS'}</Text>}
+        title={<TituloPanel icono={<IconUserEdit size={20} stroke={1.7} />} titulo={selectedData?.estado === 'revision' ? 'Corregir solicitud' : 'Solicitar cambio de permisos'} />}
         size="xl"
       >
         <FormularioSolicitud
@@ -326,7 +323,7 @@ export default function MisSolicitudes({ userRole }) {
         <Box mb="xl">
           <SectionHeader
             icon={<IconAlertTriangle size={16} color="var(--mantine-color-orange-6)" />}
-            title="REQUIEREN TU ATENCIÓN"
+            title="Requieren tu atención"
             color="orange"
             count={revision.length}
             search={searchRevision}
@@ -334,7 +331,7 @@ export default function MisSolicitudes({ userRole }) {
           />
           <TableBody rows={filterRows(revision, searchRevision)} />
           {filterRows(revision, searchRevision).length === 0 && !loading && (
-            <Center p={40}><Text c="dimmed" size="xs" fw={700}>SIN SOLICITUDES PARA CORREGIR</Text></Center>
+            <Center p={40}><Text c="dimmed" size="xs" fw={700}>Sin solicitudes para corregir</Text></Center>
           )}
         </Box>
 
@@ -343,16 +340,16 @@ export default function MisSolicitudes({ userRole }) {
         {/* SECCIÓN 2 — EN ESPERA DE APROBACIÓN */}
         <Box my="xl">
           <SectionHeader
-            icon={<IconClock size={16} color="var(--mantine-color-cyan-6)" />}
-            title="EN ESPERA DE APROBACIÓN"
-            color="cyan"
+            icon={<IconClock size={16} color="var(--primary)" />}
+            title="En espera de aprobación"
+            color="verde"
             count={pendientes.length}
             search={searchPendientes}
             onSearch={setSearchPendientes}
           />
           <TableBody rows={filterRows(pendientes, searchPendientes)} />
           {filterRows(pendientes, searchPendientes).length === 0 && !loading && (
-            <Center p={40}><Text c="dimmed" size="xs" fw={700}>SIN SOLICITUDES PENDIENTES</Text></Center>
+            <Center p={40}><Text c="dimmed" size="xs" fw={700}>Sin solicitudes pendientes</Text></Center>
           )}
         </Box>
 
@@ -362,7 +359,7 @@ export default function MisSolicitudes({ userRole }) {
         <Box my="xl">
           <SectionHeader
             icon={<IconHistory size={16} color="var(--mantine-color-gray-6)" />}
-            title="HISTORIAL"
+            title="Historial"
             color="gray"
             count={historial.length}
             search={searchHistorial}
@@ -370,7 +367,7 @@ export default function MisSolicitudes({ userRole }) {
           />
           <TableBody rows={filterRows(historial, searchHistorial)} />
           {filterRows(historial, searchHistorial).length === 0 && !loading && (
-            <Center p={40}><Text c="dimmed" size="xs" fw={700}>SIN HISTORIAL</Text></Center>
+            <Center p={40}><Text c="dimmed" size="xs" fw={700}>Sin historial</Text></Center>
           )}
         </Box>
 
@@ -383,12 +380,12 @@ export default function MisSolicitudes({ userRole }) {
           {(styles) => (
             <Paper style={styles} className={classes.actionPill} withBorder shadow="xl">
               <Group gap="lg" wrap="nowrap">
-                <Badge size="lg" radius="sm" color="cyan" variant="filled" fw={900}>
+                <Badge size="lg" radius="xl" color="verde" variant="filled" fw={900}>
                   {selectedRowsIds.length}
                 </Badge>
 
                 {allSelectedArePendiente && (
-                  <Button variant="filled" color="orange.6" size="compact-sm"
+                  <Button variant="filled" color="orange" size="compact-sm" radius="xl"
                     leftSection={<IconRefresh size={14} />}
                     loading={reiterando} onClick={handleReiterar}>
                     REITERAR
@@ -396,7 +393,7 @@ export default function MisSolicitudes({ userRole }) {
                 )}
 
                 {isSingleAndRevision && (
-                  <Button variant="filled" color="orange.6" size="compact-sm"
+                  <Button variant="filled" color="orange" size="compact-sm" radius="xl"
                     leftSection={<IconRotate size={14} />}
                     onClick={handleOpenEdit}>
                     CORREGIR SOLICITUD
@@ -404,7 +401,7 @@ export default function MisSolicitudes({ userRole }) {
                 )}
 
                 {isSingleAndAprobada && (
-                  <Button variant="filled" color="blue.6" size="compact-sm"
+                  <Button variant="filled" color="verde" size="compact-sm" radius="xl"
                     leftSection={<IconUserEdit size={14} />}
                     onClick={handleOpenEdit}>
                     MODIFICAR PERMISOS

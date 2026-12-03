@@ -74,6 +74,7 @@ import { Bar, Line, Pie } from "react-chartjs-2";
 import ChartDataLabels from "chartjs-plugin-datalabels";
 import zoomPlugin from "chartjs-plugin-zoom";
 import classes from "./VisualizacionEstadisticas.module.css";
+import TituloPanel from "./TituloPanel";
 
 ChartJS.register(
   CategoryScale,
@@ -95,16 +96,16 @@ dayjs.locale("es");
 
 // ─── Constantes ───────────────────────────────────────────────────────────────
 const PALETA = [
-  "#22b8cf",
-  "#fab005",
-  "#12b886",
-  "#4c6ef5",
-  "#f06595",
-  "#ae3ec9",
-  "#845ef7",
-  "#ff922b",
-  "#5c7cfa",
-  "#94d82d",
+  "#3e6c51",
+  "#e0a82e",
+  "#4f8fa8",
+  "#c4623f",
+  "#7c6bb0",
+  "#86b99a",
+  "#b5527a",
+  "#d18b47",
+  "#5e7f9b",
+  "#8aa66b",
 ];
 
 const TIPOS_NUMERICOS = new Set([
@@ -382,7 +383,7 @@ export default function VisualizacionEstadisticas({ formulario }) {
       .filter((f) => !EXCLUIR.includes(f.campo))
       .map((f, i) => ({
         value: f.campo,
-        label: f.label || f.campo.replace(/_/g, " ").toUpperCase(),
+        label: f.label || (f.campo.charAt(0).toUpperCase() + f.campo.slice(1)).replace(/_/g, " "),
         color: PALETA[i % PALETA.length],
         tipo: f.tipo,
         is_fk: f.is_fk,
@@ -500,7 +501,7 @@ export default function VisualizacionEstadisticas({ formulario }) {
             pointRadius: 4,
             pointHoverRadius: 8,
             pointBackgroundColor: color,
-            pointBorderColor: isDark ? "#1A202C" : "#ffffff",
+            pointBorderColor: isDark ? "#141f18" : "#ffffff",
             pointBorderWidth: 2,
             tension: 0.4,
           };
@@ -540,7 +541,7 @@ export default function VisualizacionEstadisticas({ formulario }) {
               backgroundColor: bgColors,
               hoverOffset: 20,
               borderWidth: 3,
-              borderColor: isDark ? "#1A202C" : "#ffffff",
+              borderColor: isDark ? "#141f18" : "#ffffff",
             },
           ],
           totalGeneral: total,
@@ -635,7 +636,7 @@ export default function VisualizacionEstadisticas({ formulario }) {
           pointRadius: isLine ? 5 : 4,
           pointHoverRadius: 8,
           pointBackgroundColor: color,
-          pointBorderColor: isDark ? "#1A202C" : "#ffffff",
+          pointBorderColor: isDark ? "#141f18" : "#ffffff",
           pointBorderWidth: 2,
         };
       });
@@ -684,7 +685,7 @@ export default function VisualizacionEstadisticas({ formulario }) {
             backgroundColor: bgColors,
             hoverOffset: 20,
             borderWidth: 3,
-            borderColor: isDark ? "#1A202C" : "#ffffff",
+            borderColor: isDark ? "#141f18" : "#ffffff",
           },
         ],
         totalGeneral: total,
@@ -712,7 +713,7 @@ export default function VisualizacionEstadisticas({ formulario }) {
           pointRadius: isLine ? 5 : 4,
           pointHoverRadius: 8,
           pointBackgroundColor: color,
-          pointBorderColor: isDark ? "#1A202C" : "#ffffff",
+          pointBorderColor: isDark ? "#141f18" : "#ffffff",
           pointBorderWidth: 2,
         };
       }
@@ -744,8 +745,8 @@ export default function VisualizacionEstadisticas({ formulario }) {
   ]);
 
   // ── Opciones Chart.js ─────────────────────────────────────────────────────
-  const axisColor = isDark ? "#A0AEC0" : "#4A5568";
-  const gridColor = isDark ? "rgba(45,55,72,0.5)" : "rgba(226,232,240,0.8)";
+  const axisColor = isDark ? "#a9b8ae" : "#5a6b5f";
+  const gridColor = isDark ? "rgba(134,185,154,0.12)" : "rgba(62,108,81,0.10)";
 
   const chartOptions = useMemo(() => {
     const isPie = tipoGrafico === "pie";
@@ -800,10 +801,10 @@ export default function VisualizacionEstadisticas({ formulario }) {
           },
         },
         tooltip: {
-          backgroundColor: isDark ? "#2D3748" : "#ffffff",
-          titleColor: isDark ? "#E2E8F0" : "#1A202C",
-          bodyColor: isDark ? "#CBD5E0" : "#4A5568",
-          borderColor: isDark ? "#4A5568" : "#E2E8F0",
+          backgroundColor: isDark ? "#1c2a21" : "#ffffff",
+          titleColor: isDark ? "#eef3ef" : "#1f2a23",
+          bodyColor: isDark ? "#c9d6cd" : "#5a6b5f",
+          borderColor: isDark ? "#2f4338" : "#dfe6e1",
           borderWidth: 1,
           padding: 12,
           cornerRadius: 8,
@@ -873,65 +874,38 @@ export default function VisualizacionEstadisticas({ formulario }) {
       control: (b, { isFocused }) => ({
         ...b,
         minHeight: "36px",
-        backgroundColor: isDark
-          ? "var(--mantine-color-dark-6)"
-          : "#fff",
-        borderColor: isFocused
-          ? "var(--mantine-color-cyan-6)"
-          : isDark
-          ? "var(--mantine-color-dark-4)"
-          : "var(--mantine-color-gray-4)",
+        borderRadius: "0.75rem",
+        backgroundColor: "var(--background)",
+        borderColor: isFocused ? "var(--ring)" : "var(--input)",
         boxShadow: isFocused
-          ? "0 0 0 1px var(--mantine-color-cyan-6)"
+          ? "0 0 0 3px color-mix(in oklab, var(--ring) 22%, transparent)"
           : "none",
-        "&:hover": { borderColor: "var(--mantine-color-cyan-6)" },
+        "&:hover": { borderColor: "var(--ring)" },
       }),
-      singleValue: (b) => ({
-        ...b,
-        color: isDark ? "#E2E8F0" : "#1A202C",
-        fontSize: "13px",
-      }),
-      input: (b) => ({
-        ...b,
-        color: isDark ? "#E2E8F0" : "#1A202C",
-        fontSize: "13px",
-      }),
-      placeholder: (b) => ({
-        ...b,
-        color: isDark ? "#718096" : "#A0AEC0",
-        fontSize: "13px",
-      }),
+      singleValue: (b) => ({ ...b, color: "var(--foreground)", fontSize: "13px" }),
+      input: (b) => ({ ...b, color: "var(--foreground)", fontSize: "13px" }),
+      placeholder: (b) => ({ ...b, color: "var(--muted-foreground)", fontSize: "13px" }),
       menu: (b) => ({
         ...b,
-        backgroundColor: isDark
-          ? "var(--mantine-color-dark-6)"
-          : "#fff",
-        border: `1px solid ${
-          isDark
-            ? "var(--mantine-color-dark-4)"
-            : "var(--mantine-color-gray-3)"
-        }`,
-        boxShadow: "0 4px 20px rgba(0,0,0,0.15)",
+        backgroundColor: "var(--popover)",
+        border: "1px solid var(--border)",
+        borderRadius: "0.9rem",
+        overflow: "hidden",
+        boxShadow: "0 12px 40px -12px rgb(0 0 0 / 0.35)",
       }),
       option: (b, { isFocused, isSelected }) => ({
         ...b,
         fontSize: "13px",
         backgroundColor: isSelected
-          ? "var(--mantine-color-cyan-6)"
+          ? "var(--primary)"
           : isFocused
-          ? isDark
-            ? "var(--mantine-color-dark-4)"
-            : "var(--mantine-color-cyan-0)"
+          ? "var(--secondary)"
           : "transparent",
-        color: isSelected
-          ? "#fff"
-          : isDark
-          ? "#E2E8F0"
-          : "#1A202C",
+        color: isSelected ? "var(--primary-foreground)" : "var(--popover-foreground)",
         cursor: "pointer",
       }),
     }),
-    [isDark]
+    []
   );
 
   // ── Export helpers ────────────────────────────────────────────────────────
@@ -939,7 +913,7 @@ export default function VisualizacionEstadisticas({ formulario }) {
     const canvas = await html2canvas(reportAreaRef.current, {
       scale: 2,
       useCORS: true,
-      backgroundColor: isDark ? "#1A202C" : "#ffffff",
+      backgroundColor: isDark ? "#141f18" : "#ffffff",
     });
     const imgData = canvas.toDataURL("image/png");
     const win = window.open("", "_blank");
@@ -954,7 +928,7 @@ export default function VisualizacionEstadisticas({ formulario }) {
     html2canvas(reportAreaRef.current, {
       scale: 2,
       useCORS: true,
-      backgroundColor: isDark ? "#1A202C" : "#ffffff",
+      backgroundColor: isDark ? "#141f18" : "#ffffff",
     }).then((canvas) => {
       const pdf = new jsPDF("p", "mm", "a4"); // Portrait para mejor distribución
       const pageWidth = pdf.internal.pageSize.getWidth();
@@ -1186,12 +1160,12 @@ export default function VisualizacionEstadisticas({ formulario }) {
         "Todos los registros";
 
   // ── Sección del panel izquierdo ───────────────────────────────────────────
-  const SectionTitle = ({ icon: Icon, label, color = "cyan" }) => (
+  const SectionTitle = ({ icon: Icon, label, color = "verde" }) => (
     <Group gap={6} mb={8}>
-      <ThemeIcon variant="light" color={color} size="sm" radius="sm">
+      <ThemeIcon variant="light" color={color} size="sm" radius="xl">
         <Icon size={12} />
       </ThemeIcon>
-      <Text size="xs" fw={700} tt="uppercase" c="dimmed" lts="0.5px">
+      <Text size="xs" fw={700} c="dimmed">
         {label}
       </Text>
     </Group>
@@ -1214,7 +1188,7 @@ export default function VisualizacionEstadisticas({ formulario }) {
                       key={f.value}
                       size="xs"
                       variant={filtroRapido === f.value ? "filled" : "subtle"}
-                      color="cyan"
+                      color="verde"
                       justify="flex-start"
                       fullWidth
                       onClick={() => handleFiltroRapido(f.value)}
@@ -1229,7 +1203,7 @@ export default function VisualizacionEstadisticas({ formulario }) {
                         ? "light"
                         : "subtle"
                     }
-                    color="cyan"
+                    color="verde"
                     justify="flex-start"
                     fullWidth
                     rightSection={
@@ -1296,7 +1270,7 @@ export default function VisualizacionEstadisticas({ formulario }) {
                   isClearable
                 />
                 {variablePrincipal && (
-                  <Badge size="xs" variant="dot" color="cyan" mt={6}>
+                  <Badge size="xs" variant="dot" color="verde" mt={6}>
                     {esNumerica(variablePrincipal) ? "Numérica" : "Categórica"}
                   </Badge>
                 )}
@@ -1312,7 +1286,7 @@ export default function VisualizacionEstadisticas({ formulario }) {
                         key={op.value}
                         size="xs"
                         variant={operacion === op.value ? "filled" : "subtle"}
-                        color="indigo"
+                        color="verde"
                         justify="flex-start"
                         fullWidth
                         onClick={() => setOperacion(op.value)}
@@ -1330,7 +1304,7 @@ export default function VisualizacionEstadisticas({ formulario }) {
                   <SectionTitle
                     icon={IconLayersIntersect}
                     label="Desglosar por"
-                    color="violet"
+                    color="verde"
                   />
                   <ReactSelect
                     placeholder="Sin desglose..."
@@ -1354,7 +1328,7 @@ export default function VisualizacionEstadisticas({ formulario }) {
               {/* 5. COMPARAR VARIABLES EXTRA */}
               {variablePrincipal && (
                 <Paper className={classes.panelSection}>
-                  <SectionTitle icon={IconFilter} label="Comparar con" color="teal" />
+                  <SectionTitle icon={IconFilter} label="Comparar con" color="verde" />
                   <Stack gap={6}>
                     {variablesExtra.map((ve, idx) => (
                       <Box key={idx} className={classes.extraVarRow}>
@@ -1435,7 +1409,7 @@ export default function VisualizacionEstadisticas({ formulario }) {
                       <Button
                         size="xs"
                         variant="dashed"
-                        color="teal"
+                        color="verde"
                         leftSection={<IconPlus size={12} />}
                         onClick={agregarVariableExtra}
                         fullWidth
@@ -1462,7 +1436,7 @@ export default function VisualizacionEstadisticas({ formulario }) {
                     data={OPCIONES_AGRUPACION}
                     value={agrupacion}
                     onChange={setAgrupacion}
-                    color="cyan"
+                    color="verde"
                   />
                 </Paper>
               )}
@@ -1518,10 +1492,10 @@ export default function VisualizacionEstadisticas({ formulario }) {
               {/* Cabecera */}
               <Group justify="space-between" p="xl" className={classes.chartHeader}>
                 <Box>
-                  <Text size="xs" c="dimmed" fw={600} tt="uppercase" mb={2}>
+                  <Text size="xs" c="dimmed" fw={600} mb={2}>
                     {periodoLabel}
                   </Text>
-                  <MantineTitle order={4} fw={800} c={isDark ? "white" : "dark"}>
+                  <MantineTitle order={4} fw={700} c="var(--foreground)">
                     {tituloReporte}
                   </MantineTitle>
                 </Box>
@@ -1529,7 +1503,7 @@ export default function VisualizacionEstadisticas({ formulario }) {
                   <Tooltip label="Actualizar datos" withArrow>
                     <ActionIcon
                       variant="light"
-                      color="cyan"
+                      color="verde"
                       size="lg"
                       onClick={() => fetchData(true)}
                       loading={loading}
@@ -1553,7 +1527,7 @@ export default function VisualizacionEstadisticas({ formulario }) {
               {loading ? (
                 <Center h={400}>
                   <Stack align="center" gap="sm">
-                    <Loader color="cyan" size="lg" />
+                    <Loader color="verde" size="lg" />
                     <Text c="dimmed" size="sm">
                       Cargando datos...
                     </Text>
@@ -1625,7 +1599,7 @@ export default function VisualizacionEstadisticas({ formulario }) {
                             size="xs"
                             fw={700}
                             tt="uppercase"
-                            c={isDark ? "gray.4" : "dark"}
+                            c="var(--foreground)"
                           >
                             Variable
                           </Text>
@@ -1635,7 +1609,7 @@ export default function VisualizacionEstadisticas({ formulario }) {
                             size="xs"
                             fw={700}
                             tt="uppercase"
-                            c={isDark ? "gray.4" : "dark"}
+                            c="var(--foreground)"
                           >
                             Valor
                           </Text>
@@ -1645,7 +1619,7 @@ export default function VisualizacionEstadisticas({ formulario }) {
                             size="xs"
                             fw={700}
                             tt="uppercase"
-                            c={isDark ? "gray.4" : "dark"}
+                            c="var(--foreground)"
                           >
                             % del total
                           </Text>
@@ -1679,7 +1653,7 @@ export default function VisualizacionEstadisticas({ formulario }) {
                                     <Text
                                       size="sm"
                                       fw={600}
-                                      c={isDark ? "gray.2" : "dark"}
+                                      c="var(--foreground)"
                                     >
                                       {label}
                                     </Text>
@@ -1688,14 +1662,14 @@ export default function VisualizacionEstadisticas({ formulario }) {
                                 <Table.Td
                                   ta="center"
                                   fw={700}
-                                  c={isDark ? "gray.2" : "dark"}
+                                  c="var(--foreground)"
                                 >
                                   {typeof val === "number"
                                     ? val.toLocaleString("es-AR")
                                     : val}
                                 </Table.Td>
                                 <Table.Td ta="center" pr="xl">
-                                  <Badge variant="light" color="cyan">
+                                  <Badge variant="light" color="verde">
                                     {pct}%
                                   </Badge>
                                 </Table.Td>
@@ -1721,7 +1695,7 @@ export default function VisualizacionEstadisticas({ formulario }) {
                                     <Text
                                       size="sm"
                                       fw={600}
-                                      c={isDark ? "gray.2" : "dark"}
+                                      c="var(--foreground)"
                                     >
                                       {ds.label}
                                     </Text>
@@ -1730,14 +1704,14 @@ export default function VisualizacionEstadisticas({ formulario }) {
                                 <Table.Td
                                   ta="center"
                                   fw={700}
-                                  c={isDark ? "gray.2" : "dark"}
+                                  c="var(--foreground)"
                                 >
                                   {total.toLocaleString("es-AR")}
                                 </Table.Td>
                                 <Table.Td ta="center" pr="xl">
                                   <Badge
                                     variant="light"
-                                    color="cyan"
+                                    color="verde"
                                     size="lg"
                                   >
                                     {pct}%
@@ -1750,19 +1724,19 @@ export default function VisualizacionEstadisticas({ formulario }) {
                         <Table.Td
                           pl="xl"
                           fw={800}
-                          c={isDark ? "gray.1" : "dark"}
+                          c="var(--foreground)"
                         >
                           TOTAL
                         </Table.Td>
                         <Table.Td
                           ta="center"
                           fw={800}
-                          c={isDark ? "gray.1" : "dark"}
+                          c="var(--foreground)"
                         >
                           {processedData.totalGeneral.toLocaleString("es-AR")}
                         </Table.Td>
                         <Table.Td ta="center" pr="xl">
-                          <Badge color="cyan" variant="filled">
+                          <Badge color="verde" variant="filled">
                             100%
                           </Badge>
                         </Table.Td>
@@ -1802,9 +1776,7 @@ export default function VisualizacionEstadisticas({ formulario }) {
           setEmailMensaje("");
         }}
         title={
-          <Text fw={700} c={isDark ? undefined : "dark"}>
-            Exportar reporte
-          </Text>
+          <TituloPanel icono={<IconSend size={20} stroke={1.7} />} titulo="Exportar reporte" />
         }
         centered
         size="md"
@@ -1836,7 +1808,7 @@ export default function VisualizacionEstadisticas({ formulario }) {
           </Group>
           <Divider label="o enviar por email" labelPosition="center" />
           {emailEstado === "ok" && (
-            <Alert icon={<IconCheck size={16} />} color="teal" variant="light">
+            <Alert icon={<IconCheck size={16} />} color="verde" variant="light" radius="lg">
               ¡Reporte enviado correctamente a{" "}
               <strong>{emailDestino || "destino"}</strong>!
             </Alert>
@@ -1846,6 +1818,7 @@ export default function VisualizacionEstadisticas({ formulario }) {
               icon={<IconAlertCircle size={16} />}
               color="red"
               variant="light"
+              radius="lg"
             >
               No se pudo enviar el email. Revisá la dirección o intentá de
               nuevo.
@@ -1873,6 +1846,7 @@ export default function VisualizacionEstadisticas({ formulario }) {
             disabled={enviandoEmail}
           />
           <Button
+            radius="xl"
             leftSection={
               enviandoEmail ? (
                 <Loader size={14} color="white" />
@@ -1880,7 +1854,7 @@ export default function VisualizacionEstadisticas({ formulario }) {
                 <IconSend size={16} />
               )
             }
-            color="teal"
+            color="verde"
             onClick={handleSendEmail}
             disabled={!emailDestino || enviandoEmail}
             loading={enviandoEmail}
