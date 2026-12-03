@@ -8,11 +8,14 @@ import ThemeSwitcher from '../components/ThemeSwitcher';
 import Logo, { Flor } from '../components/Logo';
 import patron from '../assets/patron-flores.svg';
 import { alerta, pedirTexto, toast } from '../lib/feedback';
+import BrandLoader from '../components/BrandLoader';
 import classes from './Login.module.css';
 
 export default function Login() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
+  // Si llega desde ECOportal, la dirección trae el token en el hash: se muestra la carga en vez del formulario.
+  const [vieneDelPortal] = useState(() => window.location.hash.includes('access_token='));
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -25,6 +28,8 @@ export default function Login() {
       navigate('/formularios');
     }
   }, [user, navigate]);
+
+  const entrando = !!user || (vieneDelPortal && authLoading);
 
   const handleLogin = async (e) => {
     if (e) e.preventDefault();
@@ -62,6 +67,12 @@ export default function Login() {
     if (resetError) alerta('No se pudo enviar', resetError.message, 'error');
     else toast.ok('Enlace enviado: revisá tu bandeja de entrada');
   };
+
+  if (entrando && !window.location.hash.includes('type=recovery')) return (
+      <div style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', background: 'var(--background)' }}>
+        <BrandLoader />
+      </div>
+    );
 
   return (
     <main className={classes.main}>
